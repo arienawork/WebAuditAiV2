@@ -903,23 +903,47 @@ async function probePublicUrlLatency(targetUrl) {
  */
 async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey = '') {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
 
   try {
-    const params = new URLSearchParams({
+    const proxyParams = new URLSearchParams({
       url: targetUrl,
       strategy,
     });
-    params.append('category', 'performance');
-    params.append('category', 'accessibility');
-    params.append('category', 'seo');
-    params.append('category', 'best-practices');
     if (psiApiKey && psiApiKey.trim()) {
-      params.append('key', psiApiKey.trim());
+      proxyParams.append('key', psiApiKey.trim());
     }
 
-    const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`;
-    const response = await fetch(endpoint, { signal: controller.signal });
+    // Try Vercel serverless proxy first (uses server-side PAGESPEED_API_KEY secret securely)
+    let response = null;
+    try {
+      const proxyRes = await fetch(`/api/pagespeed?${proxyParams.toString()}`, {
+        signal: controller.signal,
+      });
+      const contentType = proxyRes.headers.get('content-type') || '';
+      if (proxyRes.status !== 404 && contentType.includes('application/json')) {
+        response = proxyRes;
+      }
+    } catch (proxyErr) {
+      if (proxyErr?.name === 'AbortError') throw proxyErr;
+    }
+
+    // Fallback to direct Google PageSpeed Insights API (e.g. local Vite dev without Vercel runtime)
+    if (!response) {
+      const directParams = new URLSearchParams({
+        url: targetUrl,
+        strategy,
+      });
+      directParams.append('category', 'performance');
+      directParams.append('category', 'accessibility');
+      directParams.append('category', 'seo');
+      directParams.append('category', 'best-practices');
+      if (psiApiKey && psiApiKey.trim()) {
+        directParams.append('key', psiApiKey.trim());
+      }
+      const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${directParams.toString()}`;
+      response = await fetch(endpoint, { signal: controller.signal });
+    }
 
     if (!response.ok) {
       const errBody = await response.json().catch(() => null);
@@ -3718,9 +3742,7 @@ export default function App() {
             { name: 'Google SEO Starter Guide', url: 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide' },
             { name: 'Google Search Essentials', url: 'https://developers.google.com/search/docs/essentials' },
             { name: 'Core Web Vitals', url: 'https://web.dev/articles/vitals' },
-            { name: 'Google Lighthouse', url: 'https://developer.chrome.com/docs/lighthouse/overview' },
-            { name: 'Playwright Docs', url: 'https://playwright.dev/docs/intro' },
-            { name: 'axe-core Accessibility', url: 'https://github.com/dequelabs/axe-core' },
+            { name: 'PageSpeed Insights', url: 'https://pagespeed.web.dev/' },
           ].map((ref) => (
             <a
               key={ref.name}
