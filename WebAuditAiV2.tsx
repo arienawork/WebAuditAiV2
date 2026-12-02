@@ -951,7 +951,7 @@ async function probePublicUrlLatency(targetUrl) {
  */
 async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey = '') {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000);
+  const timeoutId = setTimeout(() => controller.abort(), 22000);
 
   try {
     const proxyParams = new URLSearchParams({
@@ -1143,17 +1143,24 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
 // GEMINI API HELPER WITH EXPONENTIAL BACKOFF
 // ============================================================================
 
-async function fetchGeminiWithBackoff(payload, maxRetries = 4) {
+async function fetchGeminiWithBackoff(payload, maxRetries = 1) {
+  if (!GEMINI_API_KEY || !GEMINI_API_KEY.trim()) {
+    throw new Error('Gemini API key not configured');
+  }
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-  let delay = 1000;
+  let delay = 800;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
+      clearTimeout(timer);
 
       if (response.ok) {
         return await response.json();
@@ -1168,7 +1175,8 @@ async function fetchGeminiWithBackoff(payload, maxRetries = 4) {
       }
       throw new Error(`Gemini API HTTP ${response.status}`);
     } catch (err) {
-      if (attempt < maxRetries) {
+      clearTimeout(timer);
+      if (attempt < maxRetries && err?.name !== 'AbortError' && !/HTTP 40[0134]/.test(err?.message || '')) {
         await new Promise((res) => setTimeout(res, delay));
         delay *= 2;
         continue;
@@ -1842,28 +1850,30 @@ export default function App() {
     setCurrentAudit(null);
 
     try {
-      // Animate Agent 0: Website Scanner
-      await new Promise((r) => setTimeout(r, 380));
-      setCompletedAgents(['scanner']);
-      setActiveAgentIndex(1);
-
       // Run Deterministic DOM Analysis if HTML is provided (Custom HTML or Sample Snapshot)
       let deterministicResult = null;
       if (rawHtml && rawHtml.trim().length > 20) {
         deterministicResult = runDeterministicHtmlAudit(rawHtml, validation.url);
       }
 
-      // Step through specialized modules A-E, running live Google PageSpeed Insights
-      // during Module C (Performance & Mobile Agent) for real Public URL scans
-      let psiResult = null;
+      // Kick off live Google PageSpeed Insights immediately in parallel with agent animation
       const initialPsiStrategy = viewportMode.toLowerCase().includes('desktop (1440px)') ? 'desktop' : 'mobile';
+      const psiPromise = !deterministicResult
+        ? fetchPageSpeedInsights(validation.url, initialPsiStrategy, psiApiKey)
+        : Promise.resolve(null);
 
+      // Animate Agent 0: Website Scanner
+      await new Promise((r) => setTimeout(r, 180));
+      setCompletedAgents(['scanner']);
+      setActiveAgentIndex(1);
+
+      let psiResult = null;
       for (let i = 1; i <= 5; i++) {
         setActiveAgentIndex(i);
         if (i === 3 && !deterministicResult) {
-          psiResult = await fetchPageSpeedInsights(validation.url, initialPsiStrategy, psiApiKey);
+          psiResult = await psiPromise;
         } else {
-          await new Promise((r) => setTimeout(r, 240));
+          await new Promise((r) => setTimeout(r, 140));
         }
         setCompletedAgents((prev) => [...prev, AGENT_PIPELINE[i].id]);
       }
@@ -2508,7 +2518,7 @@ export default function App() {
               </div>
 
               {/* Export Report Actions */}
-              <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 shrink-0 sm:ml-auto print:hidden">
                 <button
                   onClick={() => {
                     const md = generateMarkdownReport(currentAudit);
@@ -2519,7 +2529,7 @@ export default function App() {
                     );
                     showToast('Downloaded structured Markdown audit report.', 'success');
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     darkMode
                       ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-200'
                       : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
@@ -2542,7 +2552,7 @@ export default function App() {
                     );
                     showToast('Downloaded structured JSON report.', 'success');
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     darkMode
                       ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-200'
                       : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
@@ -2553,7 +2563,7 @@ export default function App() {
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-none text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-none text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print / Save PDF
