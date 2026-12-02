@@ -1096,6 +1096,15 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
       const a = audits[key];
       if (!a || typeof a.score !== 'number' || a.score >= 0.9) return;
       const cleanDesc = (a.description || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+      const itemCount = Array.isArray(a.details?.items) ? a.details.items.length : 0;
+      const isBinary = a.scoreDisplayMode === 'binary' || a.score === 0;
+      const itemText = itemCount > 0 ? `${itemCount} ${itemCount === 1 ? 'element' : 'elements'} flagged` : '';
+      const evidenceText = a.displayValue
+        ? `Measured on ${strategy}: ${a.displayValue}${itemText ? ` (${itemText})` : ''}`
+        : isBinary
+        ? `Failed automated ${strategy} check${itemText ? ` — ${itemText}` : ''}`
+        : `Measured on ${strategy}: ${Math.round(a.score * 100)}/100${itemText ? ` (${itemText})` : ''}`;
+
       measuredFindings.push({
         id: `psi-${lhId++}`,
         title: a.title,
@@ -1103,9 +1112,9 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
         priority: a.score < 0.5 ? priority : priority === 'High' ? 'Medium' : 'Low',
         detectionType: 'Measured',
         affectedUrl: labVitals.auditedUrl,
-        evidence: `Google Lighthouse (${strategy}): score ${Math.round(a.score * 100)}/100${a.displayValue ? ` • ${a.displayValue}` : ''}`,
-        explanation: cleanDesc || `Lighthouse flagged "${a.title}" during live ${strategy} inspection.`,
-        recommendation: `Inspect the "${key}" audit in Google Lighthouse and resolve the flagged page elements or assets.`,
+        evidence: evidenceText,
+        explanation: cleanDesc || `Flagged "${a.title}" during live ${strategy} inspection.`,
+        recommendation: `Inspect the "${key}" audit in PageSpeed Insights and resolve the flagged page elements or assets.`,
         humanVerificationRequired: category === 'Accessibility' || category === 'On-Page SEO',
         verificationStatus: 'Pending',
         reviewerNote: '',
@@ -3237,7 +3246,7 @@ export default function App() {
                   Audit Findings & Evidence ({filteredFindings.length})
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Review evidence for each item, mark findings as Verified or Dismissed, and add human review notes.
+                  Review evidence for each item and mark findings as Verified or Dismissed.
                 </p>
               </div>
 
