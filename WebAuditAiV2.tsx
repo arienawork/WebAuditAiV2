@@ -341,14 +341,12 @@ const PROJECT_PHASES = [
 ];
 
 const TECH_STACK = [
-  { component: 'Frontend', tech: 'Next.js / React', purpose: 'Web application interface & interactive dashboard' },
-  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Fully responsive multi-device layout & design tokens' },
-  { component: 'Website Inspection', tech: 'Playwright / DOM Engine', purpose: 'Browser automation, page inspection & viewport capture' },
-  { component: 'Performance Testing', tech: 'Google Lighthouse', purpose: 'Measured performance & Core Web Vitals laboratory data' },
-  { component: 'Accessibility Testing', tech: 'axe-core', purpose: 'Automated WCAG & semantic accessibility checks' },
-  { component: 'SEO Analysis', tech: 'Custom HTML/DOM Engine', purpose: 'Deterministic inspection of titles, metas, headings & links' },
+  { component: 'Frontend', tech: 'React 19 + Vite (SSG)', purpose: 'Web application interface, interactive dashboard & static pre-rendering' },
+  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Responsive multi-device layout & 8-bit design system' },
+  { component: 'Data Visualisation', tech: 'Recharts + Lucide Icons', purpose: 'Interactive radar/bar score charts & UI iconography' },
+  { component: 'Performance Testing', tech: 'Google PageSpeed Insights API', purpose: 'Measured Lighthouse laboratory & CrUX Core Web Vitals data' },
+  { component: 'SEO & DOM Analysis', tech: 'Custom HTML/DOM Engine', purpose: 'Deterministic inspection of titles, metas, headings, links & accessibility tags' },
   { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Grounded evidence interpretation, copy suggestions & recommendations' },
-  { component: 'Backend & Storage', tech: 'Node.js + Supabase', purpose: 'Audit orchestration, rate limiting & optional report history' },
   { component: 'Deployment', tech: 'GitHub + Vercel', purpose: 'Version control, CI/CD & production hosting' },
 ];
 
