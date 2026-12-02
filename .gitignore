@@ -12,3 +12,5 @@ playwright/.cache/
 Thumbs.db
 
 .vercel
+
+.env*
