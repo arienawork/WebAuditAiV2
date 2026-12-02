@@ -1551,7 +1551,6 @@ function generateMarkdownReport(audit) {
       `- **Traceable Evidence:** \`${f.evidence}\``,
       `- **Why It Matters:** ${f.explanation}`,
       `- **Recommended Action:** ${f.recommendation}`,
-      f.reviewerNote ? `- **Reviewer Note:** ${f.reviewerNote}` : null,
       ``,
     ].filter(Boolean)),
   ];
@@ -2001,15 +2000,6 @@ export default function App() {
     const updatedAudit = { ...currentAudit, findings: updatedFindings };
     setCurrentAudit(updatedAudit);
     setAuditHistory((prev) => prev.map((a) => (a.id === updatedAudit.id ? updatedAudit : a)));
-  };
-
-  const updateFindingNote = (findingId, note) => {
-    if (!currentAudit) return;
-    const updatedFindings = currentAudit.findings.map((f) =>
-      f.id === findingId ? { ...f, reviewerNote: note } : f
-    );
-    const updatedAudit = { ...currentAudit, findings: updatedFindings };
-    setCurrentAudit(updatedAudit);
   };
 
   const handleCopyText = (key, text) => {
@@ -3445,21 +3435,6 @@ export default function App() {
                                 {isDismissed ? 'Restore' : 'Dismiss'}
                               </button>
                             </div>
-                          </div>
-
-                          {/* Optional Reviewer Note */}
-                          <div>
-                            <input
-                              type="text"
-                              value={finding.reviewerNote || ''}
-                              onChange={(e) => updateFindingNote(finding.id, e.target.value)}
-                              placeholder="Add human reviewer note (included in exported Markdown/JSON report)..."
-                              className={`w-full px-3 py-2 rounded-none border text-xs outline-none ${
-                                darkMode
-                                  ? 'bg-slate-900 border-slate-800 text-slate-200 placeholder:text-slate-500'
-                                  : 'bg-white border-slate-200 text-slate-700 placeholder:text-slate-400'
-                              }`}
-                            />
                           </div>
                         </div>
                       )}
