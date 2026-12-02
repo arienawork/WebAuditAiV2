@@ -1,12 +1,29 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { runSiteCheck } from './api/sitecheck.js';
 
-function localPagespeedApiPlugin() {
+function localAuditApiPlugin() {
   return {
-    name: 'local-pagespeed-api',
+    name: 'local-audit-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), '');
+
+      server.middlewares.use('/api/sitecheck', async (req, res) => {
+        try {
+          const parsed = new URL(req.url || '', 'http://localhost');
+          const rawUrl = (parsed.searchParams.get('url') || '').trim();
+          const result = await runSiteCheck(rawUrl);
+          res.statusCode = result.ok ? 200 : 422;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.statusCode = 502;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: err?.message || 'Site check failed' }));
+        }
+      });
+
       server.middlewares.use('/api/pagespeed', async (req, res) => {
         try {
           const parsed = new URL(req.url || '', 'http://localhost');
@@ -46,5 +63,5 @@ function localPagespeedApiPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localPagespeedApiPlugin()],
+  plugins: [react(), tailwindcss(), localAuditApiPlugin()],
 });

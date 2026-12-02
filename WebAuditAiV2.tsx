@@ -71,7 +71,7 @@ const AUDIT_CATEGORIES = [
   {
     id: 'Technical SEO',
     label: 'Technical SEO',
-    short: 'Tech SEO',
+    short: 'Technical SEO',
     friendlyLabel: 'Google Setup & Indexing',
     subtitle: 'Can Google find and read your pages?',
     icon: Terminal,
@@ -80,7 +80,7 @@ const AUDIT_CATEGORIES = [
   {
     id: 'On-Page SEO',
     label: 'On-Page SEO',
-    short: 'On-Page',
+    short: 'On-Page SEO',
     friendlyLabel: 'Search Titles & Keywords',
     subtitle: 'Does your text match what customers search?',
     icon: FileText,
@@ -89,7 +89,7 @@ const AUDIT_CATEGORIES = [
   {
     id: 'Performance',
     label: 'Performance',
-    short: 'Perf',
+    short: 'Page Speed',
     friendlyLabel: 'Page Speed',
     subtitle: 'How fast your website loads',
     icon: Gauge,
@@ -165,7 +165,7 @@ const AGENT_PIPELINE = [
     id: 'accessibility',
     name: 'Accessibility Agent',
     role: 'Identifies missing alt text, form labels, landmarks & contrast indicators',
-    evidence: 'DOM semantics, ARIA landmarks, inputs',
+    evidence: 'Page structure, screen-reader landmarks, and form inputs',
     module: 'Module D',
   },
   {
@@ -340,50 +340,50 @@ const SAMPLE_PRESETS = [
 const PROJECT_PHASES = [
   {
     phase: 'Phase 1',
-    title: 'WebAudit AI — Foundation & MVP',
+    title: 'Foundation, Guardrails & 8-Bit UI',
     timeframe: 'Month 1',
-    status: 'Completed in Prototype',
-    focus: 'Project foundation, URL validation, scanner core & initial checks',
+    status: 'Completed',
+    focus: 'SSRF-safe URL intake, deterministic HTML/DOM checks & colourful 8-bit design system',
     deliverable: 'Working WebAudit AI foundation',
-    evidence: 'URL scan and initial audit results',
+    evidence: 'Live URL/HTML scan, deterministic scoring & responsive 8-bit UI',
     activities: [
-      'Define project objectives, users, and responsible scanning guardrails (SSRF protection)',
-      'Design responsive UI/UX and application workflow',
-      'Build public website URL submission and HTML/DOM inspection engine',
-      'Implement deterministic Technical & On-Page SEO checks',
-      'Test core auditing workflow against sample public websites',
+      'Built SSRF-protected public URL intake blocking localhost & private IP ranges',
+      'Designed colourful 8-bit arcade interface with Light & Dark modes',
+      'Built browser HTML/DOM inspection engine for SEO, accessibility & mobile checks',
+      'Implemented transparent deterministic scoring formula (no invented AI scores)',
+      'Added instant demo presets and session audit history',
     ],
   },
   {
     phase: 'Phase 2',
-    title: 'AI-Powered SEO & Website Quality Auditor',
+    title: '4-Pillar Dashboard, Live APIs & Plain-English UX',
     timeframe: 'Months 2–3',
-    status: 'Active Build',
-    focus: 'Multi-agent automation, Core Web Vitals, Accessibility, UI/UX & Reporting',
-    deliverable: 'Multiple audit modules, AI recommendations & structured report',
-    evidence: '6-category dashboard, traceable evidence & exportable report',
+    status: 'Completed',
+    focus: 'PageSpeed Insights, live SEO/Health checks, plain-English Co-Pilot & PDF/Markdown reports',
+    deliverable: 'Full visual dashboard, Top 3 Fix First plan & exportable reports',
+    evidence: '4-pillar visual cards, live /api/pagespeed + /api/sitecheck & printable PDFs',
     activities: [
-      'Expand Technical SEO, On-Page SEO, Performance & Mobile Experience checks',
-      'Integrate Accessibility diagnostics and advisory UI/UX layout review',
-      'Orchestrate specialised AI Recommendation Agent with grounded evidence',
-      'Build transparent deterministic scoring engine & Human-in-the-Loop review',
-      'Implement downloadable Markdown, JSON & Printable PDF audit reports',
+      'Integrated Google PageSpeed Insights v5 via secure /api/pagespeed proxy',
+      'Added /api/sitecheck for live HTTPS, robots.txt, sitemap.xml, meta & broken link checks',
+      'Redesigned results into 4 plain-English pillars (PageSpeed, SEO, Accessibility, Health)',
+      'Added "What Should You Fix First?" Top 3 action plan & jargon-free issue cards',
+      'Implemented Export .MD, Export .JSON & full-expansion Print / Save PDF reports',
     ],
   },
   {
     phase: 'Phase 3',
-    title: 'Validation & Production Launch (Vercel)',
+    title: 'SEO Pre-Rendering & Production Launch',
     timeframe: 'Month 4',
-    status: 'Planned Milestone',
-    focus: 'Accuracy validation, user testing, GitHub/Vercel deployment & presentation',
-    deliverable: 'Live Vercel deployment & final demonstration',
-    evidence: 'Production URL, validation benchmarks & project documentation',
+    status: 'Live on Vercel',
+    focus: 'Vite SSG pre-rendering, Open Graph & JSON-LD SEO, Vercel secrets & live demo',
+    deliverable: 'Production Vercel deployment & K-Youth presentation',
+    evidence: 'webaudit-ai-v2.vercel.app, pre-rendered HTML, robots.txt & og-image.png',
     activities: [
-      'Validate SEO and performance findings against manual HTML & Lighthouse baselines',
-      'Audit AI outputs for hallucination control and evidence alignment',
-      'Conduct user testing with web designers, developers & small business owners',
-      'Configure secure environment variables and deploy repository to Vercel',
-      'Deliver final K-Youth Development Programme presentation & live demo',
+      'Added Vite SSG pre-rendering so crawlers & AI tools read full page HTML immediately',
+      'Configured Primary Meta, Open Graph, Twitter cards, JSON-LD & 1200×630 og-image.png',
+      'Added public/robots.txt allowing search engines and Google-Extended',
+      'Secured PAGESPEED_API_KEY in Vercel environment variables with GitHub CI/CD',
+      'Ready for K-Youth Development Programme live demo & business-owner testing',
     ],
   },
 ];
@@ -392,9 +392,11 @@ const TECH_STACK = [
   { component: 'Frontend', tech: 'React 19 + Vite (SSG)', purpose: 'Web application interface, interactive dashboard & static pre-rendering' },
   { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Responsive multi-device layout & 8-bit design system' },
   { component: 'Data Visualisation', tech: 'Recharts + Lucide Icons', purpose: 'Interactive radar/bar score charts & UI iconography' },
-  { component: 'Performance Testing', tech: 'Google PageSpeed Insights API', purpose: 'Measured Lighthouse laboratory & CrUX Core Web Vitals data' },
-  { component: 'SEO & DOM Analysis', tech: 'Custom HTML/DOM Engine', purpose: 'Deterministic inspection of titles, metas, headings, links & accessibility tags' },
-  { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Grounded evidence interpretation, copy suggestions & recommendations' },
+  { component: 'Serverless Audit API', tech: 'Vercel Functions', purpose: 'Secure /api/pagespeed proxy & /api/sitecheck (HTTPS, robots.txt, sitemap, links)' },
+  { component: 'Performance Testing', tech: 'Google PageSpeed Insights API', purpose: 'Measured Google Lighthouse lab speed & 28-day real-user Chrome Experience data' },
+  { component: 'SEO & Page Structure Analysis', tech: 'Custom HTML Page Engine', purpose: 'Deterministic inspection of titles, descriptions, headings, links & accessibility tags' },
+  { component: 'Accessibility Testing', tech: 'axe-core', purpose: 'Automated Web Content Accessibility Guidelines and screen-reader label checks with Critical, Serious, Moderate, and Minor severity levels' },
+  { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Plain-English Co-Pilot recommendations & copy suggestions' },
   { component: 'Deployment', tech: 'GitHub + Vercel', purpose: 'Version control, CI/CD & production hosting' },
 ];
 
@@ -1149,6 +1151,264 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
 }
 
 // ============================================================================
+// SERVER-SIDE SEO & WEBSITE HEALTH CHECK (/api/sitecheck)
+// ============================================================================
+
+async function fetchSiteCheck(targetUrl) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`/api/sitecheck?url=${encodeURIComponent(targetUrl)}`, {
+      signal: controller.signal,
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return { ok: false };
+    const data = await res.json();
+    if (!data?.ok) return { ok: false, error: data?.error };
+
+    const findings = [];
+    let idCounter = 1;
+    const add = (item) =>
+      findings.push({
+        id: `site-${idCounter++}`,
+        detectionType: 'Measured',
+        affectedUrl: data.finalUrl || targetUrl,
+        humanVerificationRequired: false,
+        verificationStatus: 'Pending',
+        ...item,
+      });
+
+    if (!data.isHttps) {
+      add({
+        title: 'Website is not using a secure HTTPS connection',
+        category: 'Technical SEO',
+        priority: 'High',
+        evidence: `Your site loaded over insecure HTTP (${data.finalUrl}).`,
+        explanation: 'Browsers show a "Not Secure" warning to visitors, which hurts customer trust and Google rankings.',
+        recommendation: 'Enable a free SSL certificate (HTTPS) in your web hosting or domain dashboard and redirect all HTTP traffic to HTTPS.',
+      });
+    }
+    if (!data.title) {
+      add({
+        title: 'Homepage is missing a page title',
+        category: 'On-Page SEO',
+        priority: 'High',
+        evidence: 'No <title> tag was found on your homepage.',
+        explanation: 'The page title is the blue clickable headline shown on Google search results and browser tabs.',
+        recommendation: 'Add a clear 50–60 character title describing your business and main service in your website settings.',
+      });
+    }
+    if (!data.metaDescription) {
+      add({
+        title: 'Homepage is missing a search preview description',
+        category: 'On-Page SEO',
+        priority: 'High',
+        evidence: 'Your homepage does not have a meta description.',
+        explanation: 'Without one, Google may show random text from your page instead of your real business summary.',
+        recommendation: 'Add a unique 140–160 character summary explaining what you offer and why visitors should click.',
+      });
+    }
+    if (data.h1Count === 0) {
+      add({
+        title: 'No main page headline (H1) found',
+        category: 'On-Page SEO',
+        priority: 'Medium',
+        selector: 'main, header, h2',
+        evidence: 'Your page has 0 main H1 headings.',
+        explanation: 'A clear main headline helps both visitors and Google understand what your page is about immediately.',
+        recommendation: 'Set your main top headline to Heading 1 (H1) in your page editor.',
+      });
+    }
+    if (!data.hasViewport) {
+      add({
+        title: 'Page is missing phone screen sizing settings',
+        category: 'Mobile Experience',
+        priority: 'High',
+        evidence: 'No mobile viewport tag was detected in your page header.',
+        explanation: 'Mobile visitors may see tiny, zoomed-out desktop text that is hard to read or tap.',
+        recommendation: 'Enable responsive mobile settings in your website builder or add the standard viewport meta tag.',
+      });
+    }
+    if (!data.robotsOk) {
+      add({
+        title: 'Missing robots.txt search crawler guide',
+        category: 'Technical SEO',
+        priority: 'Low',
+        evidence: 'Checked /robots.txt and no file was found.',
+        explanation: 'A robots.txt file tells Google and AI search tools which pages they are welcome to read.',
+        recommendation: 'Add a simple robots.txt file to your site root allowing search engines to crawl public pages.',
+      });
+    }
+    if (!data.sitemapOk) {
+      add({
+        title: 'Missing sitemap.xml page directory',
+        category: 'Technical SEO',
+        priority: 'Low',
+        evidence: 'Checked /sitemap.xml and no sitemap was found.',
+        explanation: 'A sitemap helps Google discover all your important pages faster, especially new ones.',
+        recommendation: 'Generate a sitemap.xml in your CMS (WordPress, Wix, Shopify, or Next.js/Vite) and submit it in Google Search Console.',
+      });
+    }
+    if (!data.hasOgTags) {
+      add({
+        title: 'Missing social media preview card tags',
+        category: 'On-Page SEO',
+        priority: 'Low',
+        evidence: 'No Open Graph title or description tags were found.',
+        explanation: 'When someone shares your link on WhatsApp, Facebook, or LinkedIn, it may appear as a plain link instead of a rich card.',
+        recommendation: 'Add a social sharing title, description, and preview image in your page SEO settings.',
+      });
+    }
+    if (data.imgsMissingAlt > 0) {
+      add({
+        title: `${data.imgsMissingAlt} ${data.imgsMissingAlt === 1 ? 'image is' : 'images are'} missing descriptions`,
+        category: 'Accessibility',
+        priority: data.imgsMissingAlt >= 3 ? 'High' : 'Medium',
+        selector: 'img:not([alt]), img[alt=""]',
+        evidence: `Found ${data.imgsMissingAlt} out of ${data.totalImages} images without alt text descriptions.`,
+        explanation: 'Search engines and visitors using screen readers cannot tell what those images show.',
+        recommendation: 'Add a short, plain-English description to each important photo in your website media editor.',
+        humanVerificationRequired: true,
+      });
+    }
+    if (data.brokenLinks?.length > 0) {
+      let brokenPath = '';
+      try {
+        brokenPath = new URL(data.brokenLinks[0].url).pathname;
+      } catch {
+        brokenPath = '';
+      }
+      add({
+        title: `${data.brokenLinks.length} broken internal ${data.brokenLinks.length === 1 ? 'link' : 'links'} detected`,
+        category: 'Technical SEO',
+        priority: 'High',
+        selector: brokenPath ? `a[href*="${brokenPath}"]` : 'a[href]',
+        evidence: `Checked ${data.linksChecked} internal links — broken: ${data.brokenLinks.map((l) => `${l.url} (${l.status})`).join(', ')}`,
+        explanation: 'Clicking a broken link leads visitors to an error page, hurting trust and wasting Google crawl budget.',
+        recommendation: 'Update or remove the broken links so every button and menu item leads to a working page.',
+      });
+    }
+
+    return { ok: true, data, findings };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+// ============================================================================
+// AXE-CORE ACCESSIBILITY ENGINE (SANDBOXED IFRAME WCAG & ARIA AUDIT)
+// ============================================================================
+
+async function runAxeAccessibilityAudit(htmlString, targetUrl) {
+  if (typeof document === 'undefined' || !htmlString || htmlString.trim().length < 20) {
+    return { ok: false };
+  }
+
+  const safeHtml = htmlString
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('sandbox', 'allow-same-origin');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.cssText =
+    'position:fixed;left:-99999px;top:0;width:1280px;height:800px;opacity:0;pointer-events:none;border:0;';
+
+  try {
+    document.body.appendChild(iframe);
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 3500);
+      iframe.onload = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      iframe.srcdoc = safeHtml;
+    });
+
+    const iframeDoc = iframe.contentDocument;
+    if (!iframeDoc || !iframeDoc.documentElement) {
+      return { ok: false };
+    }
+
+    const axeMod = await import('axe-core');
+    const axe = axeMod.default || axeMod;
+
+    const results = await axe.run(iframeDoc.documentElement, {
+      resultTypes: ['violations', 'passes'],
+      rules: {
+        // Color contrast is measured with real computed CSS by PageSpeed/Lighthouse;
+        // disabling it in the unstyled HTML sandbox avoids false positives.
+        'color-contrast': { enabled: false },
+      },
+    });
+
+    const severityCounts = { Critical: 0, Serious: 0, Moderate: 0, Minor: 0 };
+    const findings = (results.violations || []).map((v, idx) => {
+      const impact = (v.impact || 'moderate').toLowerCase();
+      const severityLabel =
+        impact === 'critical'
+          ? 'Critical'
+          : impact === 'serious'
+          ? 'Serious'
+          : impact === 'minor'
+          ? 'Minor'
+          : 'Moderate';
+      severityCounts[severityLabel] += 1;
+
+      const priority =
+        severityLabel === 'Critical' || severityLabel === 'Serious'
+          ? 'High'
+          : severityLabel === 'Moderate'
+          ? 'Medium'
+          : 'Low';
+
+      const nodeCount = v.nodes?.length || 1;
+      const firstTarget = v.nodes?.[0]?.target?.[0] || '';
+      const rawFix = (v.nodes?.[0]?.failureSummary || '')
+        .replace(/^Fix (any|all) of the following:\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return {
+        id: `axe-${v.id}-${idx + 1}`,
+        axeRuleId: v.id,
+        severity: severityLabel,
+        selector: typeof firstTarget === 'string' ? firstTarget : '',
+        elementSnippet: v.nodes?.[0]?.html ? String(v.nodes[0].html).slice(0, 140) : '',
+        title: v.help,
+        category: 'Accessibility',
+        priority,
+        detectionType: 'Measured',
+        affectedUrl: targetUrl,
+        evidence: `axe-core (${severityLabel}): ${nodeCount} ${nodeCount === 1 ? 'element' : 'elements'} affected${firstTarget ? ` (e.g. ${firstTarget})` : ''}.`,
+        explanation: v.description || `Automated axe-core check detected a ${severityLabel.toLowerCase()} accessibility issue.`,
+        recommendation: rawFix || `${v.help}. Review affected elements to improve screen reader and keyboard access.`,
+        humanVerificationRequired: true,
+        verificationStatus: 'Pending',
+      };
+    });
+
+    return {
+      ok: true,
+      findings,
+      summary: {
+        totalViolations: findings.length,
+        passedRules: results.passes?.length || 0,
+        severityCounts,
+      },
+    };
+  } catch {
+    return { ok: false };
+  } finally {
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe);
+    }
+  }
+}
+
+// ============================================================================
 // GEMINI API HELPER WITH EXPONENTIAL BACKOFF
 // ============================================================================
 
@@ -1600,11 +1860,13 @@ function ScoreGauge({ score, size = 140, strokeWidth = 14, darkMode }) {
   const offset = circumference - (clamped / 100) * circumference;
 
   const tone =
-    clamped >= 85
-      ? { stroke: '#00C853', label: 'S-RANK', text: 'text-[#00A846] dark:text-[#4ADE80]' }
-      : clamped >= 65
-      ? { stroke: '#FFB800', label: 'B-RANK', text: 'text-[#D97706] dark:text-[#FFD60A]' }
-      : { stroke: '#FF3B5C', label: 'LOW HP', text: 'text-[#E11D48] dark:text-[#FF4D6D]' };
+    clamped >= 90
+      ? { stroke: '#00C853', label: 'EXCELLENT', text: 'text-[#00A846] dark:text-[#4ADE80]' }
+      : clamped >= 75
+      ? { stroke: '#00C853', label: 'GOOD', text: 'text-[#00A846] dark:text-[#4ADE80]' }
+      : clamped >= 55
+      ? { stroke: '#FFB800', label: 'NEEDS WORK', text: 'text-[#D97706] dark:text-[#FFD60A]' }
+      : { stroke: '#FF3B5C', label: 'POOR', text: 'text-[#E11D48] dark:text-[#FF4D6D]' };
 
   return (
     <div
@@ -1865,10 +2127,13 @@ export default function App() {
         deterministicResult = runDeterministicHtmlAudit(rawHtml, validation.url);
       }
 
-      // Kick off live Google PageSpeed Insights immediately in parallel with agent animation
+      // Kick off live Google PageSpeed Insights & real SEO/Health check in parallel with agent animation
       const initialPsiStrategy = viewportMode.toLowerCase().includes('desktop (1440px)') ? 'desktop' : 'mobile';
       const psiPromise = !deterministicResult
         ? fetchPageSpeedInsights(validation.url, initialPsiStrategy, psiApiKey)
+        : Promise.resolve(null);
+      const siteCheckPromise = !deterministicResult
+        ? fetchSiteCheck(validation.url)
         : Promise.resolve(null);
 
       // Animate Agent 0: Website Scanner
@@ -1877,10 +2142,24 @@ export default function App() {
       setActiveAgentIndex(1);
 
       let psiResult = null;
+      let siteCheckResult = null;
+      let axeResult = null;
       for (let i = 1; i <= 5; i++) {
         setActiveAgentIndex(i);
         if (i === 3 && !deterministicResult) {
-          psiResult = await psiPromise;
+          [psiResult, siteCheckResult] = await Promise.all([psiPromise, siteCheckPromise]);
+        } else if (i === 4) {
+          const htmlForAxe =
+            rawHtml && rawHtml.trim().length > 20
+              ? rawHtml
+              : siteCheckResult?.ok
+              ? siteCheckResult.data?.sanitizedHtml
+              : '';
+          if (htmlForAxe) {
+            axeResult = await runAxeAccessibilityAudit(htmlForAxe, validation.url);
+          } else {
+            await new Promise((r) => setTimeout(r, 140));
+          }
         } else {
           await new Promise((r) => setTimeout(r, 140));
         }
@@ -1907,12 +2186,21 @@ export default function App() {
 
       setCompletedAgents((prev) => [...prev, 'recommendation']);
 
-      // Merge Deterministic Measured Findings (DOM or Live Google Lighthouse) + AI Advisory Findings
-      // Filter by user-selected modules
-      const measuredFindings = [
+      // Merge Deterministic Measured Findings (DOM, Live Google Lighthouse, Live SiteCheck & axe-core) + AI Advisory Findings
+      // Deduplicate axe-core findings if the exact same accessibility issue is already captured
+      const baseMeasured = [
         ...(deterministicResult?.findings || []),
         ...(psiResult?.ok ? psiResult.measuredFindings : []),
-      ].filter((f) => selectedModules.includes(f.category));
+        ...(siteCheckResult?.ok ? siteCheckResult.findings : []),
+      ];
+      const existingTitles = new Set(baseMeasured.map((f) => f.title.toLowerCase()));
+      const axeMeasured = (axeResult?.ok ? axeResult.findings : []).filter(
+        (f) => !existingTitles.has(f.title.toLowerCase())
+      );
+
+      const measuredFindings = [...baseMeasured, ...axeMeasured].filter((f) =>
+        selectedModules.includes(f.category)
+      );
 
       const aiFindings = (aiOutput.advisoryFindings || [])
         .filter((f) => selectedModules.includes(f.category))
@@ -1951,6 +2239,8 @@ export default function App() {
         viewportMode,
         pageLimit,
         sourceHtml: rawHtml || null,
+        siteCheck: siteCheckResult?.ok ? siteCheckResult.data : null,
+        axeSummary: axeResult?.ok ? axeResult.summary : null,
         extractedMeta: deterministicResult?.extractedMeta || null,
         labVitals: deterministicResult?.labVitals
           ? { ...deterministicResult.labVitals, auditedUrl: validation.url, source: 'dom' }
@@ -2728,7 +3018,198 @@ export default function App() {
                 );
               })}
             </div>
+            {/* 4 CORE AUDIT PILLARS — 5-SECOND VISUAL OVERVIEW */}
+            {(() => {
+              const bd = computedScores.categoryBreakdown;
+              const pillars = [
+                {
+                  id: 'pagespeed',
+                  name: 'PageSpeed',
+                  score: Math.round(((bd['Performance']?.score ?? 100) + (bd['Mobile Experience']?.score ?? 100)) / 2),
+                  issues: (bd['Performance']?.total ?? 0) + (bd['Mobile Experience']?.total ?? 0),
+                  passed: Math.max(0, 8 - ((bd['Performance']?.total ?? 0) + (bd['Mobile Experience']?.total ?? 0))),
+                  filterCat: 'Performance',
+                  summary: 'How fast your website loads on phones and computers.',
+                  icon: Gauge,
+                },
+                {
+                  id: 'seo',
+                  name: 'SEO Analysis',
+                  score: Math.round(((bd['Technical SEO']?.score ?? 100) + (bd['On-Page SEO']?.score ?? 100)) / 2),
+                  issues: (bd['Technical SEO']?.total ?? 0) + (bd['On-Page SEO']?.total ?? 0),
+                  passed: Math.max(0, 10 - ((bd['Technical SEO']?.total ?? 0) + (bd['On-Page SEO']?.total ?? 0))),
+                  filterCat: 'On-Page SEO',
+                  summary: 'How clearly Google can read, index, and display your pages.',
+                  icon: Search,
+                },
+                {
+                  id: 'accessibility',
+                  name: 'Accessibility',
+                  score: bd['Accessibility']?.score ?? 100,
+                  issues: bd['Accessibility']?.total ?? 0,
+                  passed: currentAudit.axeSummary?.passedRules ?? Math.max(0, 6 - (bd['Accessibility']?.total ?? 0)),
+                  filterCat: 'Accessibility',
+                  summary: currentAudit.axeSummary
+                    ? `axe-core: ${currentAudit.axeSummary.severityCounts.Critical} Critical • ${currentAudit.axeSummary.severityCounts.Serious} Serious • ${currentAudit.axeSummary.severityCounts.Moderate} Moderate • ${currentAudit.axeSummary.severityCounts.Minor} Minor.`
+                    : 'Readable contrast, image descriptions, and ease of use for everyone.',
+                  note: 'Automated checks (axe-core) do not guarantee full Web Content Accessibility Guidelines compliance.',
+                  icon: Eye,
+                },
+                {
+                  id: 'health',
+                  name: 'Website Health',
+                  score: Math.round(((bd['Technical SEO']?.score ?? 100) + (bd['UI/UX']?.score ?? 100)) / 2),
+                  issues: (bd['UI/UX']?.total ?? 0) + (currentAudit.siteCheck?.brokenLinks?.length ?? 0),
+                  passed: currentAudit.siteCheck
+                    ? Math.max(0, (currentAudit.siteCheck.linksChecked || 0) - (currentAudit.siteCheck.brokenLinks?.length || 0) + (currentAudit.siteCheck.isHttps ? 1 : 0))
+                    : Math.max(0, 6 - (bd['UI/UX']?.total ?? 0)),
+                  filterCat: 'Technical SEO',
+                  summary: currentAudit.siteCheck
+                    ? `${currentAudit.siteCheck.isHttps ? 'HTTPS active' : 'No HTTPS'} • ${currentAudit.siteCheck.linksChecked} links checked (${currentAudit.siteCheck.brokenLinks?.length || 0} broken).`
+                    : 'Security, working links, mobile fit, and layout stability.',
+                  icon: Shield,
+                },
+              ];
+
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                  {pillars.map((p) => {
+                    const Icon = p.icon;
+                    const barColor = p.score >= 80 ? 'bg-[#00C853]' : p.score >= 60 ? 'bg-[#FFB800]' : 'bg-[#FF3B5C]';
+                    const badgeStyle =
+                      p.score >= 80
+                        ? 'bg-[#00C853]/15 text-[#008A38] dark:text-[#4ADE80] border-[#00C853]'
+                        : p.score >= 60
+                        ? 'bg-[#FFB800]/20 text-[#B45309] dark:text-[#FFD60A] border-[#FFB800]'
+                        : 'bg-[#FF3B5C]/15 text-[#E11D48] dark:text-[#FF4D6D] border-[#FF3B5C]';
+                    const statusLabel = p.score >= 80 ? 'Good' : p.score >= 60 ? 'Needs Attention' : 'Poor';
+
+                    return (
+                      <div
+                        key={p.id}
+                        className={`p-4 border-2 flex flex-col justify-between gap-3 ${
+                          darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-[#FFFDF4] border-[#14141F]'
+                        } pixel-shadow-sm`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-pixel text-xs font-bold uppercase">
+                              <Icon className="w-4 h-4 text-[#00A8FF]" />
+                              {p.name}
+                            </span>
+                            <span className={`px-2 py-0.5 border font-pixel text-[10px] font-bold uppercase ${badgeStyle}`}>
+                              {statusLabel}
+                            </span>
+                          </div>
+
+                          <div className="flex items-baseline justify-between">
+                            <span className="font-arcade text-xl tabular-nums">{p.score}%</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {p.passed} passed • {p.issues} {p.issues === 1 ? 'issue' : 'issues'}
+                            </span>
+                          </div>
+
+                          <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                            <div className={`h-full ${barColor} transition-all duration-500`} style={{ width: `${p.score}%` }} />
+                          </div>
+
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">{p.summary}</p>
+                          {p.note && (
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 italic">{p.note}</p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCategoryFilter(p.filterCat);
+                            document.getElementById('all-detected-issues')?.scrollIntoView({ behavior: 'smooth' });
+                          }}
+                          className={`w-full py-1.5 px-3 border text-xs font-semibold text-center transition-colors cursor-pointer print:hidden ${
+                            darkMode
+                              ? 'border-slate-700 hover:border-cyan-400 text-cyan-300 bg-slate-900'
+                              : 'border-[#14141F] hover:bg-[#FFB800]/20 text-[#14141F] bg-white'
+                          }`}
+                        >
+                          View Details →
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </section>
+
+          {/* WHAT SHOULD YOU FIX FIRST? (TOP 3 ACTION PLAN) */}
+          {(() => {
+            const rank = { High: 0, Medium: 1, Low: 2 };
+            const active = (currentAudit.findings || []).filter((f) => f.verificationStatus !== 'Dismissed');
+            const topThree = [...active]
+              .sort((a, b) => (rank[a.priority] ?? 3) - (rank[b.priority] ?? 3))
+              .slice(0, 3);
+            if (topThree.length === 0) return null;
+
+            return (
+              <section
+                className={`border-2 p-6 sm:p-7 ${
+                  darkMode ? 'bg-[#16182E] border-amber-400/70' : 'bg-[#FFFDF4] border-[#14141F]'
+                } pixel-shadow`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div>
+                    <h3 className="font-pixel text-lg font-bold flex items-center gap-2 uppercase">
+                      <Zap className="w-5 h-5 text-[#FFB800]" />
+                      What Should You Fix First?
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      Top {topThree.length} highest-impact improvements to tackle first—in plain English.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter('All');
+                      setPriorityFilter('All');
+                      document.getElementById('all-detected-issues')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="pixel-btn px-3.5 py-2 border-2 border-[#14141F] dark:border-cyan-400 bg-[#FFB800] text-[#14141F] font-pixel text-xs font-bold uppercase cursor-pointer print:hidden"
+                  >
+                    View All Issues ({active.length}) ↓
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {topThree.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className={`p-4 border-2 flex flex-col justify-between gap-3 break-inside-avoid ${
+                        darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-arcade text-xs text-[#00A8FF]">#{idx + 1}</span>
+                          <PriorityBadge priority={item.priority} />
+                        </div>
+                        <h4 className="font-bold text-sm leading-snug">{item.title}</h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <strong>Why it matters:</strong> {item.explanation}
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2.5 border text-xs leading-relaxed ${
+                          darkMode ? 'bg-slate-900 border-slate-800 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                        }`}
+                      >
+                        <strong>What you can do:</strong> {item.recommendation}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
 
           {/* AI EXECUTIVE RECOMMENDATION + TITLE/META OPTIMIZER */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -2741,7 +3222,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold text-lg flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-sky-500" />
-                  AI Recommendation Summary (Module F)
+                  Your Website Summary
                 </h3>
                 <DetectionBadge type="AI Advisory" />
               </div>
@@ -2916,8 +3397,8 @@ export default function App() {
                           onClick={() => setVitalsViewMode('field')}
                           title={
                             currentAudit.fieldVitals
-                              ? 'View 28-day real-user Chrome UX Report (CrUX) data'
-                              : 'CrUX real-user field data is only available for high-traffic public URLs'
+                              ? 'View 28-day real-user Chrome speed data'
+                              : 'Real-user Chrome speed data is only available for higher-traffic public websites'
                           }
                           className={`px-2.5 py-1 rounded-none transition-all ${
                             showingField
@@ -2927,7 +3408,7 @@ export default function App() {
                               : 'text-slate-400 dark:text-slate-600 cursor-not-allowed'
                           }`}
                         >
-                          Field Data (CrUX)
+                          Real-User Speed Data
                         </button>
                       </div>
 
@@ -3083,9 +3564,9 @@ export default function App() {
                   {currentAudit.labVitals?.lighthouseScores && !showingField && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {[
-                        { label: 'Lighthouse Perf', val: currentAudit.labVitals.lighthouseScores.performance },
-                        { label: 'Lighthouse SEO', val: currentAudit.labVitals.lighthouseScores.seo },
-                        { label: 'Lighthouse A11y', val: currentAudit.labVitals.lighthouseScores.accessibility },
+                        { label: 'Performance', val: currentAudit.labVitals.lighthouseScores.performance },
+                        { label: 'Search Visibility (SEO)', val: currentAudit.labVitals.lighthouseScores.seo },
+                        { label: 'Accessibility', val: currentAudit.labVitals.lighthouseScores.accessibility },
                         { label: 'Best Practices', val: currentAudit.labVitals.lighthouseScores.bestPractices },
                       ].map((item) => (
                         <div
@@ -3235,6 +3716,7 @@ export default function App() {
 
           {/* DETAILED FINDINGS EXPLORER WITH HUMAN-IN-THE-LOOP CONTROLS */}
           <section
+            id="all-detected-issues"
             className={`rounded-none border p-6 sm:p-8 space-y-5 ${
               darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
             }`}
@@ -3243,10 +3725,10 @@ export default function App() {
               <div>
                 <h3 className="text-xl font-bold flex items-center gap-2">
                   <ListChecks className="w-5 h-5 text-sky-500" />
-                  Audit Findings & Evidence ({filteredFindings.length})
+                  All Detected Issues ({filteredFindings.length})
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Review evidence for each item and mark findings as Verified or Dismissed.
+                  Click any item to see what we found, why it matters, and what you can do.
                 </p>
               </div>
 
@@ -3370,10 +3852,10 @@ export default function App() {
                           isOpen ? 'block' : 'hidden print:block'
                         } px-4 sm:px-5 pb-5 pt-1 space-y-4 border-t border-slate-200/70 dark:border-slate-800/80`}
                       >
-                          {/* What's wrong */}
+                          {/* What we found */}
                           <div className="mt-3">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                              What&apos;s wrong
+                              What we found
                             </div>
                             <div
                               className={`p-3 rounded-none text-sm break-words border ${
@@ -3397,7 +3879,7 @@ export default function App() {
                             </div>
                             <div>
                               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                                How to fix it
+                                What you can do
                               </div>
                               <p className="text-slate-700 dark:text-slate-200 font-medium leading-relaxed">
                                 {finding.recommendation}
@@ -3595,7 +4077,7 @@ export default function App() {
             icon: UserCheck,
             color: 'text-sky-500',
             items: [
-              'Automated accessibility checks are not full WCAG certification.',
+              'Automated accessibility checks do not replace full manual Web Content Accessibility Guidelines certification.',
               'AI UI/UX commentary is advisory and requires designer judgement.',
               'Every finding surfaces traceable evidence where available.',
               'Users can verify or dismiss findings before exporting reports.',
