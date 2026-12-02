@@ -119,3 +119,26 @@
     transition: none;
   }
 }
+
+@media print {
+  * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .pixel-grid-bg {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .pixel-shadow,
+  .pixel-shadow-lg,
+  .pixel-shadow-sm {
+    box-shadow: none !important;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

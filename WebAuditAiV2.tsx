@@ -2118,7 +2118,7 @@ export default function App() {
     <div className="space-y-8">
       {/* HERO & URL SUBMISSION CONSOLE (8-BIT ARCADE) */}
       <section
-        className={`relative overflow-hidden border-4 p-6 sm:p-8 lg:p-10 pixel-shadow-lg transition-colors ${
+        className={`relative overflow-hidden border-4 p-6 sm:p-8 lg:p-10 pixel-shadow-lg transition-colors print:hidden ${
           darkMode
             ? 'bg-[#16182E] border-cyan-400'
             : 'bg-[#FFFDF4] border-[#14141F]'
@@ -3302,7 +3302,7 @@ export default function App() {
                   return (
                     <div
                       key={finding.id}
-                      className={`rounded-none border transition-all ${
+                      className={`rounded-none border transition-all break-inside-avoid ${
                         isDismissed
                           ? 'opacity-60 border-dashed ' + (darkMode ? 'border-slate-700 bg-slate-950/30' : 'border-slate-300 bg-slate-50')
                           : isVerified
@@ -3341,13 +3341,16 @@ export default function App() {
                             {finding.title}
                           </h4>
                         </div>
-                        <div className="mt-1 text-slate-400">
+                        <div className="mt-1 text-slate-400 print:hidden">
                           {isOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
                         </div>
                       </button>
 
-                      {isOpen && (
-                        <div className="px-4 sm:px-5 pb-5 pt-1 space-y-4 border-t border-slate-200/70 dark:border-slate-800/80">
+                      <div
+                        className={`${
+                          isOpen ? 'block' : 'hidden print:block'
+                        } px-4 sm:px-5 pb-5 pt-1 space-y-4 border-t border-slate-200/70 dark:border-slate-800/80`}
+                      >
                           {/* What's wrong */}
                           <div className="mt-3">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
@@ -3401,7 +3404,7 @@ export default function App() {
                               </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2 print:hidden">
                               <button
                                 onClick={() =>
                                   updateFindingVerification(
@@ -3436,8 +3439,7 @@ export default function App() {
                               </button>
                             </div>
                           </div>
-                        </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}
