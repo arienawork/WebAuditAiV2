@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  .theme-8bit {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    -webkit-font-smoothing: antialiased;
+    image-rendering: pixelated;
+  }
+
+  .theme-8bit h1,
+  .theme-8bit h2,
+  .theme-8bit h3,
+  .font-pixel {
+    font-family: 'Silkscreen', 'IBM Plex Mono', monospace;
+    letter-spacing: -0.02em;
+  }
+
+  .font-arcade {
+    font-family: 'Press Start 2P', 'Silkscreen', monospace;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Subtle 8-bit pixel grid ground */
+.pixel-grid-bg {
+  background-color: #fffdf4;
+  background-image:
+    radial-gradient(rgba(20, 20, 31, 0.1) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 20, 31, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 31, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px, 32px 32px, 32px 32px;
+}
+
+.dark .pixel-grid-bg {
+  background-color: #0d0e1b;
+  background-image:
+    radial-gradient(rgba(0, 245, 212, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px, 32px 32px, 32px 32px;
+}
+
+/* Hard 8-bit cartridge shadows & press physics */
+.pixel-shadow {
+  box-shadow: 4px 4px 0px #14141f;
+}
+.dark .pixel-shadow {
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.pixel-shadow-lg {
+  box-shadow: 6px 6px 0px #14141f;
+}
+.dark .pixel-shadow-lg {
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.pixel-shadow-sm {
+  box-shadow: 3px 3px 0px #14141f;
+}
+.dark .pixel-shadow-sm {
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.pixel-btn {
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2), background-color 120ms ease;
+}
+.pixel-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+.pixel-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #14141f !important;
+}
+.dark .pixel-btn:active:not(:disabled) {
+  box-shadow: 1px 1px 0px #000000 !important;
+}
+
+/* Colourful 8-bit top stripe */
+.arcade-stripe {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ff3b5c 0px,
+    #ff3b5c 24px,
+    #ffb800 24px,
+    #ffb800 48px,
+    #00c853 48px,
+    #00c853 72px,
+    #00a8ff 72px,
+    #00a8ff 96px,
+    #ff6b00 96px,
+    #ff6b00 120px
+  );
+}
+
+@keyframes hero-enter-step {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pixel-enter {
+  animation: hero-enter-step 280ms steps(4) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-enter {
+    animation: none;
+  }
+  .pixel-btn {
+    transition: none;
+  }
+}
