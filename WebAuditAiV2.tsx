@@ -44,6 +44,12 @@ import {
   BarChart3,
   ListChecks,
   HelpCircle,
+  Star,
+  Trophy,
+  Award,
+  Flame,
+  Heart,
+  Target,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -2870,154 +2876,282 @@ export default function App() {
               </div>
             </div>
 
-            {/* Score Overview + KPI Cards + Radar Chart */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-center">
-              {/* Left: Overall Gauge */}
-              <div className="lg:col-span-3 flex flex-col items-center justify-center p-5 rounded-none bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
-                <ScoreGauge score={computedScores.overall} darkMode={darkMode} />
-                <div className="mt-3 text-center">
-                  <div className="font-bold text-sm">Overall Website Quality</div>
-                  <button
-                    onClick={() => setScoringModalOpen(true)}
-                    className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5"
-                  >
-                    Deterministic Score Formula →
-                  </button>
-                </div>
-              </div>
+            {/* INTERACTIVE VISUAL EVALUATION BOARD (Stars, Badges & Element of Evaluation Meters) */}
+            {(() => {
+              const bd = computedScores.categoryBreakdown;
+              const starScore = (computedScores.overall / 20).toFixed(2);
+              const filledStars = Math.round(computedScores.overall / 20);
+              const totalActiveIssues = currentAudit.findings.filter(
+                (f) => f.verificationStatus !== 'Dismissed'
+              ).length;
 
-              {/* Center: Priority Breakdown & Human Verification Progress */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  {(['High', 'Medium', 'Low']).map((level) => {
-                    const count = currentAudit.findings.filter(
-                      (f) => f.priority === level && f.verificationStatus !== 'Dismissed'
-                    ).length;
-                    const colors = {
-                      High: 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20',
-                      Medium: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
-                      Low: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
-                    };
-                    return (
-                      <button
-                        key={level}
-                        onClick={() => setPriorityFilter(priorityFilter === level ? 'All' : level)}
-                        className={`p-3.5 rounded-none border text-left transition-all cursor-pointer ${colors[level]} ${
-                          priorityFilter === level ? 'ring-2 ring-offset-1 ring-sky-500' : ''
-                        }`}
-                      >
-                        <div className="text-xs font-semibold opacity-80">{level}</div>
-                        <div className="text-2xl font-extrabold tabular-nums mt-1">{count}</div>
-                        <div className="text-[11px] opacity-75">active issues</div>
-                      </button>
-                    );
-                  })}
-                </div>
+              const badges = [
+                {
+                  id: 'speed',
+                  label: 'Speed Star',
+                  icon: Zap,
+                  bg: 'bg-[#00C853]',
+                  unlocked: (bd['Performance']?.score ?? 0) >= 85,
+                },
+                {
+                  id: 'google',
+                  label: 'Google Ready',
+                  icon: Search,
+                  bg: 'bg-[#00A8FF]',
+                  unlocked: (bd['On-Page SEO']?.score ?? 0) >= 85,
+                },
+                {
+                  id: 'a11y',
+                  label: 'Open to All',
+                  icon: Heart,
+                  bg: 'bg-[#FF6B00]',
+                  unlocked: (bd['Accessibility']?.score ?? 0) >= 85,
+                },
+                {
+                  id: 'mobile',
+                  label: 'Phone Pro',
+                  icon: Smartphone,
+                  bg: 'bg-[#FFB800]',
+                  unlocked: (bd['Mobile Experience']?.score ?? 0) >= 85,
+                },
+                {
+                  id: 'https',
+                  label: 'Safe Shield',
+                  icon: Shield,
+                  bg: 'bg-[#2563EB]',
+                  unlocked: currentAudit.siteCheck ? currentAudit.siteCheck.isHttps : (bd['Technical SEO']?.score ?? 0) >= 85,
+                },
+                {
+                  id: 'polish',
+                  label: 'Top Polish',
+                  icon: Trophy,
+                  bg: 'bg-[#FF3B5C]',
+                  unlocked: computedScores.overall >= 85,
+                },
+              ];
 
-                {/* Human Verification Progress */}
-                <div
-                  className={`p-4 rounded-none border ${
-                    darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="font-semibold inline-flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-sky-500" />
-                      Human-in-the-Loop Verification
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums">
-                      {verificationStats.reviewed}/{verificationStats.total} reviewed
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-none bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              const unlockedCount = badges.filter((b) => b.unlocked).length;
+
+              return (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-start">
+                  {/* LEFT COLUMN: Overall Score, 5-Star Rating, Playful Badges & Priority Filters */}
+                  <div className="lg:col-span-5 space-y-5">
+                    {/* Big Score + 5-Star Visual Rating Card */}
                     <div
-                      className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-500"
-                      style={{
-                        width: `${
-                          verificationStats.total
-                            ? Math.round((verificationStats.reviewed / verificationStats.total) * 100)
-                            : 0
-                        }%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-                    <span>{verificationStats.verified} Verified for Fix</span>
-                    <span>{verificationStats.dismissed} Dismissed (Excluded from score)</span>
-                  </div>
-                </div>
-              </div>
+                      className={`p-5 border-2 flex flex-col sm:flex-row items-center gap-5 ${
+                        darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-[#FFFDF4] border-[#14141F]'
+                      } pixel-shadow-sm`}
+                    >
+                      <ScoreGauge score={computedScores.overall} darkMode={darkMode} />
+                      <div className="text-center sm:text-left space-y-1.5 flex-1">
+                        <div className="flex items-center justify-center sm:justify-start gap-2">
+                          <span className="font-arcade text-2xl tabular-nums">{starScore}</span>
+                          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">/ 5.0</span>
+                        </div>
+                        <div className="flex items-center justify-center sm:justify-start gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Star
+                              key={n}
+                              className={`w-5 h-5 ${
+                                n <= filledStars
+                                  ? 'text-[#FFB800] fill-[#FFB800]'
+                                  : 'text-slate-300 dark:text-slate-700'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <div className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                          {totalActiveIssues === 0
+                            ? 'All checks passed!'
+                            : `${totalActiveIssues} active ${totalActiveIssues === 1 ? 'item' : 'items'} to improve`}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setScoringModalOpen(true)}
+                          className="text-[11px] font-semibold text-[#00A8FF] hover:underline cursor-pointer print:hidden"
+                        >
+                          How score works →
+                        </button>
+                      </div>
+                    </div>
 
-              {/* Right: Category Radar Chart */}
-              <div className="lg:col-span-4 h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="72%" data={chartData}>
-                    <PolarGrid stroke={darkMode ? '#334155' : '#cbd5e1'} />
-                    <PolarAngleAxis
-                      dataKey="category"
-                      tick={{ fill: darkMode ? '#cbd5e1' : '#475569', fontSize: 11, fontWeight: 600 }}
-                    />
-                    <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar
-                      name="Score"
-                      dataKey="score"
-                      stroke="#00A8FF"
-                      fill="#00A8FF"
-                      fillOpacity={0.28}
-                      strokeWidth={2}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: darkMode ? '#0f172a' : '#ffffff',
-                        borderColor: darkMode ? '#334155' : '#e2e8f0',
-                        borderRadius: '12px',
-                        fontSize: '12px',
-                      }}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
+                    {/* Playful Achievement Badges Shelf */}
+                    <div
+                      className={`p-4 border-2 ${
+                        darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="font-pixel text-xs font-bold uppercase flex items-center gap-1.5">
+                          <Award className="w-4 h-4 text-[#FFB800]" />
+                          Website Badges ({unlockedCount}/{badges.length})
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Score 85%+ to unlock
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5">
+                        {badges.map((b) => {
+                          const Icon = b.icon;
+                          return (
+                            <div
+                              key={b.id}
+                              className={`p-2.5 border-2 flex flex-col items-center text-center gap-1.5 transition-transform hover:-translate-y-0.5 ${
+                                b.unlocked
+                                  ? darkMode
+                                    ? 'bg-[#16182E] border-amber-400/70'
+                                    : 'bg-[#FFFDF4] border-[#14141F] pixel-shadow-sm'
+                                  : 'opacity-45 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40'
+                              }`}
+                            >
+                              <div
+                                className={`w-9 h-9 border-2 border-[#14141F] flex items-center justify-center text-white ${
+                                  b.unlocked ? b.bg : 'bg-slate-400 dark:bg-slate-700'
+                                }`}
+                              >
+                                <Icon className="w-4 h-4" />
+                              </div>
+                              <span className="font-pixel text-[10px] font-bold leading-tight">
+                                {b.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
 
-            {/* 6 Category Score Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6">
-              {AUDIT_CATEGORIES.map((cat) => {
-                const info = computedScores.categoryBreakdown[cat.id];
-                const Icon = cat.icon;
-                const active = categoryFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setCategoryFilter(active ? 'All' : cat.id)}
-                    className={`p-3.5 rounded-none border text-left transition-all cursor-pointer ${
-                      active
-                        ? 'border-sky-500 bg-sky-500/10 ring-2 ring-sky-500/20'
-                        : darkMode
-                        ? 'bg-slate-950/50 border-slate-800 hover:border-slate-700'
-                        : 'bg-slate-50/80 border-slate-200 hover:border-slate-300'
-                    }`}
+                    {/* Interactive Priority Filter Tiles */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {[
+                        { level: 'High', label: 'Fix Now', icon: Flame, activeCls: 'bg-[#FF3B5C] text-white border-[#14141F]', idleCls: 'bg-[#FF3B5C]/10 text-[#E11D48] dark:text-[#FF4D6D] border-[#FF3B5C]/40' },
+                        { level: 'Medium', label: 'Soon', icon: Zap, activeCls: 'bg-[#FFB800] text-[#14141F] border-[#14141F]', idleCls: 'bg-[#FFB800]/15 text-[#B45309] dark:text-[#FFD60A] border-[#FFB800]/50' },
+                        { level: 'Low', label: 'Polish', icon: Sparkles, activeCls: 'bg-[#00A8FF] text-white border-[#14141F]', idleCls: 'bg-[#00A8FF]/10 text-[#0284C7] dark:text-[#38BDF8] border-[#00A8FF]/40' },
+                      ].map((item) => {
+                        const Icon = item.icon;
+                        const count = currentAudit.findings.filter(
+                          (f) => f.priority === item.level && f.verificationStatus !== 'Dismissed'
+                        ).length;
+                        const isSelected = priorityFilter === item.level;
+                        return (
+                          <button
+                            key={item.level}
+                            type="button"
+                            onClick={() => {
+                              setPriorityFilter(isSelected ? 'All' : item.level);
+                              document.getElementById('all-detected-issues')?.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                            className={`pixel-btn p-3 border-2 text-left cursor-pointer ${
+                              isSelected ? `${item.activeCls} pixel-shadow-sm` : item.idleCls
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <Icon className="w-4 h-4" />
+                              <span className="font-arcade text-base tabular-nums">{count}</span>
+                            </div>
+                            <div className="font-pixel text-[10px] font-bold uppercase mt-1.5">
+                              {item.label}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* RIGHT COLUMN: Element of Evaluation Interactive Bars (Inspired by Reference Design) */}
+                  <div
+                    className={`lg:col-span-7 p-5 border-2 space-y-4 ${
+                      darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
+                    } pixel-shadow-sm`}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <Icon className="w-4 h-4" style={{ color: cat.color }} />
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        {info.total} {info.total === 1 ? 'issue' : 'issues'}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-slate-300 dark:border-slate-700">
+                      <div>
+                        <h3 className="font-pixel text-sm sm:text-base font-bold uppercase flex items-center gap-2">
+                          <Target className="w-4 h-4 text-[#00A8FF]" />
+                          Element of Evaluation
+                        </h3>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Click any bar to jump straight to its issues
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+                        {verificationStats.reviewed}/{verificationStats.total} reviewed
                       </span>
                     </div>
-                    <div className="text-xl font-extrabold tabular-nums">
-                      {info.score}
-                      <span className="text-xs font-normal text-slate-400">/100</span>
+
+                    <div className="space-y-3">
+                      {AUDIT_CATEGORIES.map((cat) => {
+                        const info = bd[cat.id];
+                        const Icon = cat.icon;
+                        const active = categoryFilter === cat.id;
+                        const score = info.score;
+                        const rating =
+                          score >= 88
+                            ? { text: 'Great', color: 'text-[#0077B6] dark:text-[#38BDF8]', bar: 'from-[#FFB800] via-[#00A8FF] to-[#2563EB]' }
+                            : score >= 74
+                            ? { text: 'Good', color: 'text-[#008A38] dark:text-[#4ADE80]', bar: 'from-[#FFB800] to-[#00C853]' }
+                            : score >= 55
+                            ? { text: 'So-so', color: 'text-[#B45309] dark:text-[#FFD60A]', bar: 'from-[#FF6B00] to-[#FFB800]' }
+                            : score >= 35
+                            ? { text: 'Needs Work', color: 'text-[#EA580C] dark:text-[#FB923C]', bar: 'from-[#FF3B5C] to-[#FF6B00]' }
+                            : { text: 'Poor', color: 'text-[#E11D48] dark:text-[#FF4D6D]', bar: 'from-[#E11D48] to-[#FF3B5C]' };
+
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => {
+                              setCategoryFilter(active ? 'All' : cat.id);
+                              document.getElementById('all-detected-issues')?.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                            className={`w-full text-left p-3 border-2 transition-all cursor-pointer group ${
+                              active
+                                ? 'border-[#00A8FF] bg-[#00A8FF]/10 pixel-shadow-sm'
+                                : darkMode
+                                ? 'border-slate-800 bg-[#16182E]/80 hover:border-cyan-400'
+                                : 'border-slate-200 bg-[#FFFDF4]/80 hover:border-[#14141F]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className="w-7 h-7 border-2 border-[#14141F] flex items-center justify-center text-white shrink-0"
+                                  style={{ backgroundColor: cat.color }}
+                                >
+                                  <Icon className="w-3.5 h-3.5" />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="text-xs sm:text-sm font-bold truncate group-hover:text-[#00A8FF] transition-colors">
+                                    {cat.friendlyLabel}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                    {cat.subtitle}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className={`font-arcade text-xs tabular-nums ${rating.color}`}>
+                                  {score}%
+                                </span>
+                                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                  Rating: <span className={rating.color}>{rating.text}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="w-full h-3 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 overflow-hidden">
+                              <div
+                                className={`h-full bg-gradient-to-r ${rating.bar} transition-all duration-500`}
+                                style={{ width: `${Math.max(4, score)}%` }}
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <div className="text-xs font-bold mt-1 leading-tight">{cat.friendlyLabel}</div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mt-0.5">
-                      {cat.label}
-                    </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                      {cat.subtitle}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </div>
+              );
+            })()}
             {/* 4 CORE AUDIT PILLARS — 5-SECOND VISUAL OVERVIEW */}
             {(() => {
               const bd = computedScores.categoryBreakdown;
@@ -3180,32 +3314,63 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {topThree.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className={`p-4 border-2 flex flex-col justify-between gap-3 break-inside-avoid ${
-                        darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-arcade text-xs text-[#00A8FF]">#{idx + 1}</span>
-                          <PriorityBadge priority={item.priority} />
-                        </div>
-                        <h4 className="font-bold text-sm leading-snug">{item.title}</h4>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          <strong>Why it matters:</strong> {item.explanation}
-                        </p>
-                      </div>
+                  {topThree.map((item, idx) => {
+                    const pts = SCORING_WEIGHTS[item.priority] || 4;
+                    const ChallengeIcon = item.priority === 'High' ? Flame : item.priority === 'Medium' ? Zap : Sparkles;
+                    const iconBg =
+                      item.priority === 'High'
+                        ? 'bg-[#FF3B5C]'
+                        : item.priority === 'Medium'
+                        ? 'bg-[#FFB800] text-[#14141F]'
+                        : 'bg-[#00A8FF]';
+                    return (
                       <div
-                        className={`p-2.5 border text-xs leading-relaxed ${
-                          darkMode ? 'bg-slate-900 border-slate-800 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                        }`}
+                        key={item.id}
+                        className={`p-4 border-2 flex flex-col justify-between gap-3 break-inside-avoid ${
+                          darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
+                        } pixel-shadow-sm`}
                       >
-                        <strong>What you can do:</strong> {item.recommendation}
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`w-7 h-7 border-2 border-[#14141F] flex items-center justify-center text-white ${iconBg}`}
+                              >
+                                <ChallengeIcon className="w-3.5 h-3.5" />
+                              </span>
+                              <span className="font-arcade text-[11px] text-[#00A8FF]">QUEST #{idx + 1}</span>
+                            </div>
+                            <span className="px-2 py-0.5 border-2 border-[#14141F] bg-[#00C853]/15 text-[#008A38] dark:text-[#4ADE80] font-pixel text-[10px] font-bold">
+                              +{pts} PTS
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-sm leading-snug">{item.title}</h4>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <strong>Why it matters:</strong> {item.explanation}
+                          </p>
+                        </div>
+                        <div className="space-y-2.5">
+                          <div
+                            className={`p-2.5 border text-xs leading-relaxed ${
+                              darkMode ? 'bg-slate-900 border-slate-800 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                            }`}
+                          >
+                            <strong>What you can do:</strong> {item.recommendation}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateFindingVerification(item.id, 'Dismissed');
+                              showToast(`Challenge completed! Score recalculated (+${pts} pts).`, 'success');
+                            }}
+                            className="pixel-btn w-full py-2 px-3 border-2 border-[#14141F] dark:border-emerald-400 bg-[#00C853] hover:bg-[#00B248] text-white font-pixel text-[11px] font-bold uppercase cursor-pointer print:hidden"
+                          >
+                            Mark Fixed ✓
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             );
