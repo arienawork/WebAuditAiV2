@@ -141,52 +141,52 @@ const SCORING_WEIGHTS = {
 const AGENT_PIPELINE = [
   {
     id: 'scanner',
-    name: 'Website Scanner Agent',
-    role: 'Validates URL safety (SSRF guard), inspects accessible structure & page metadata',
-    evidence: 'URL, HTTP/HTML structure, viewport signals',
-    module: 'Core Intake',
+    name: 'Website Reader',
+    role: 'Checks that your link is safe and public, then opens your page just like a normal visitor.',
+    evidence: 'Public website address, page layout, and phone/computer screen fit',
+    module: 'Step 1',
   },
   {
     id: 'technical',
-    name: 'Technical SEO Agent',
-    role: 'Checks HTTPS, canonical tags, robots.txt, sitemap.xml, headings & crawlability',
-    evidence: 'HTML headers, meta robots, link status',
-    module: 'Module A',
+    name: 'Google Setup Checker',
+    role: 'Makes sure your site uses a secure lock (HTTPS), has working links, and lets Google find your pages.',
+    evidence: 'Security lock, search crawler files, and working page links',
+    module: 'Step 2',
   },
   {
     id: 'onpage',
-    name: 'On-Page SEO Agent',
-    role: 'Reviews title tags, meta descriptions, content clarity, alt text & internal links',
-    evidence: 'Titles, metadata, H1-H6, image alts',
-    module: 'Module B',
+    name: 'Search Titles & Copy Checker',
+    role: 'Checks your Google headline, search preview summary, main headings, and image descriptions.',
+    evidence: 'Page titles, search previews, headlines, and photo descriptions',
+    module: 'Step 3',
   },
   {
     id: 'performance',
-    name: 'Performance & Mobile Agent',
-    role: 'Evaluates loading assets, Core Web Vitals (Lab/Field) & responsive viewport rules',
-    evidence: 'Resource sizes, viewport meta, layout shift',
-    module: 'Module C',
+    name: 'Speed & Phone Checker',
+    role: 'Measures how fast your page loads, whether anything jumps around, and how well it fits on phones.',
+    evidence: 'Loading speed, image sizes, page stability, and phone screen sizing',
+    module: 'Step 4',
   },
   {
     id: 'accessibility',
-    name: 'Accessibility Agent',
-    role: 'Identifies missing alt text, form labels, landmarks & contrast indicators',
-    evidence: 'Page structure, screen-reader landmarks, and form inputs',
-    module: 'Module D',
+    name: 'Ease of Use Checker',
+    role: 'Finds missing photo descriptions, unlabeled form boxes, and hard-to-read text colours.',
+    evidence: 'Text contrast, photo descriptions, button names, and form labels',
+    module: 'Step 5',
   },
   {
     id: 'uiux',
-    name: 'UI/UX Analysis Agent',
-    role: 'Reviews visual hierarchy, typography, spacing, navigation & CTA clarity',
-    evidence: 'Page layout structure & visual cues (Advisory)',
-    module: 'Module E',
+    name: 'Design & Layout Reviewer',
+    role: 'Reviews whether your page looks clean, easy to scan, and has clear buttons for visitors.',
+    evidence: 'Visual layout, spacing, readability, and button clarity',
+    module: 'Step 6',
   },
   {
     id: 'recommendation',
-    name: 'AI Recommendation Agent',
-    role: 'Consolidates evidence, deduplicates issues, explains impact & proposes copy fixes',
-    evidence: 'Structured output from Modules A–E',
-    module: 'Module F',
+    name: 'Plain-English Advisor',
+    role: 'Combines all findings into a clear summary, highlights your Top 3 fixes, and explains what to do next.',
+    evidence: 'Real results collected from Steps 1–6',
+    module: 'Step 7',
   },
 ];
 
@@ -1947,7 +1947,7 @@ function DetectionBadge({ type }) {
       }`}
     >
       {isMeasured ? <Terminal className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
-      {isMeasured ? 'Measured' : 'AI Quest'}
+      {isMeasured ? 'Verified Check' : 'AI Tip'}
     </span>
   );
 }
@@ -2084,6 +2084,7 @@ export default function App() {
   });
   const [showPsiKeyInput, setShowPsiKeyInput] = useState(false);
   const [showSecurityInfo, setShowSecurityInfo] = useState(false);
+  const [showCheckupOptions, setShowCheckupOptions] = useState(false);
 
   const dashboardRef = useRef(null);
 
@@ -2584,78 +2585,91 @@ export default function App() {
               </div>
             )}
 
-            {/* Audit Scope & Guardrail Controls */}
-            <div
-              className={`border-2 p-4 space-y-3 ${
-                darkMode ? 'bg-[#0D0E1B] border-slate-600' : 'bg-white border-[#14141F]'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Active Audit Modules ({selectedModules.length}/6)
-                </span>
-                <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                    <span>Pages to Check:</span>
-                    <select
-                      value={pageLimit}
-                      onChange={(e) => setPageLimit(e.target.value)}
-                      className={`rounded-none border px-2 py-1 text-xs font-medium ${
-                        darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      <option value="1">Just this page</option>
-                      <option value="5">Main pages (up to 5)</option>
-                      <option value="10">Full site (up to 10)</option>
-                    </select>
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                    <span>Test On:</span>
-                    <select
-                      value={viewportMode}
-                      onChange={(e) => setViewportMode(e.target.value)}
-                      className={`rounded-none border px-2 py-1 text-xs font-medium ${
-                        darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      <option value="Desktop + Mobile">Phone &amp; Computer</option>
-                      <option value="Mobile First (375px)">Phone Only</option>
-                      <option value="Desktop (1440px)">Computer Only</option>
-                    </select>
-                  </label>
-                </div>
-              </div>
+            {/* Collapsible Checkup Options (Hidden by default for simplicity) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowCheckupOptions((o) => !o)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#00A8FF] cursor-pointer"
+              >
+                {showCheckupOptions ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                Customize checkup options ({selectedModules.length}/6 areas selected)
+              </button>
 
-              <div className="flex flex-wrap gap-2">
-                {AUDIT_CATEGORIES.map((cat) => {
-                  const active = selectedModules.includes(cat.id);
-                  const Icon = cat.icon;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => toggleModule(cat.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold border transition-all ${
-                        active
-                          ? 'bg-sky-600/10 border-sky-500/40 text-sky-700 dark:text-sky-300'
-                          : darkMode
-                          ? 'bg-slate-900 border-slate-800 text-slate-500'
-                          : 'bg-slate-100/70 border-slate-200 text-slate-400'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
+              {showCheckupOptions && (
+                <div
+                  className={`mt-2.5 border-2 p-4 space-y-3 ${
+                    darkMode ? 'bg-[#0D0E1B] border-slate-600' : 'bg-white border-[#14141F]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Areas to Check ({selectedModules.length}/6)
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3 text-xs">
+                      <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                        <span>Pages to Check:</span>
+                        <select
+                          value={pageLimit}
+                          onChange={(e) => setPageLimit(e.target.value)}
+                          className={`rounded-none border px-2 py-1 text-xs font-medium ${
+                            darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <option value="1">Just this page</option>
+                          <option value="5">Main pages (up to 5)</option>
+                          <option value="10">Full site (up to 10)</option>
+                        </select>
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                        <span>Test On:</span>
+                        <select
+                          value={viewportMode}
+                          onChange={(e) => setViewportMode(e.target.value)}
+                          className={`rounded-none border px-2 py-1 text-xs font-medium ${
+                            darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <option value="Desktop + Mobile">Phone &amp; Computer</option>
+                          <option value="Mobile First (375px)">Phone Only</option>
+                          <option value="Desktop (1440px)">Computer Only</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {AUDIT_CATEGORIES.map((cat) => {
+                      const active = selectedModules.includes(cat.id);
+                      const Icon = cat.icon;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => toggleModule(cat.id)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-sky-600/10 border-sky-500/40 text-sky-700 dark:text-sky-300'
+                              : darkMode
+                              ? 'bg-slate-900 border-slate-800 text-slate-500'
+                              : 'bg-slate-100/70 border-slate-200 text-slate-400'
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                          {cat.friendlyLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </form>
 
           {/* Instant Sample Presets */}
           <div className="mt-6">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-              Or launch an instant Deterministic HTML + AI Demo Audit:
+              Or try a sample website:
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {SAMPLE_PRESETS.map((preset) => (
@@ -2818,7 +2832,14 @@ export default function App() {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                   <span>• Scanned {new Date(currentAudit.timestamp).toLocaleString()}</span>
-                  <span>• Viewport: {currentAudit.viewportMode}</span>
+                  <span>
+                    • Tested on:{' '}
+                    {currentAudit.viewportMode === 'Desktop + Mobile'
+                      ? 'Phone & Computer'
+                      : currentAudit.viewportMode === 'Mobile First (375px)'
+                      ? 'Phone Only'
+                      : 'Computer Only'}
+                  </span>
                 </div>
               </div>
 
@@ -2841,7 +2862,7 @@ export default function App() {
                   }`}
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Export .MD
+                  Download Text
                 </button>
                 <button
                   onClick={() => {
@@ -2864,7 +2885,7 @@ export default function App() {
                   }`}
                 >
                   <Code className="w-3.5 h-3.5" />
-                  Export .JSON
+                  Download Data
                 </button>
                 <button
                   onClick={() => window.print()}
@@ -3539,7 +3560,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-bold text-base flex items-center gap-2">
                       <Gauge className="w-5 h-5 text-emerald-500" />
-                      Core Web Vitals & Performance
+                      Website Speed &amp; Loading
                     </h3>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -3554,7 +3575,7 @@ export default function App() {
                               : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
-                          Lab Data
+                          Live Speed Test
                         </button>
                         <button
                           type="button"
@@ -3947,9 +3968,9 @@ export default function App() {
                     darkMode ? 'bg-slate-950 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
                   }`}
                 >
-                  <option value="All">Measured + AI Advisory</option>
-                  <option value="Measured">Measured Only</option>
-                  <option value="AI Advisory">AI Advisory Only</option>
+                  <option value="All">All Findings</option>
+                  <option value="Measured">Verified Checks Only</option>
+                  <option value="AI Advisory">AI Tips Only</option>
                 </select>
               </div>
             </div>
@@ -4063,10 +4084,10 @@ export default function App() {
                                 <strong>Affected URL:</strong> <span className="font-mono">{finding.affectedUrl}</span>
                               </div>
                               <div>
-                                <strong>Human Review Flag:</strong>{' '}
+                                <strong>Review Tip:</strong>{' '}
                                 {finding.humanVerificationRequired
-                                  ? 'Manual validation recommended before implementing'
-                                  : 'Objective structural check'}
+                                  ? 'Quick human check recommended before editing'
+                                  : 'Verified automatically on your page'}
                               </div>
                             </div>
 
@@ -4118,23 +4139,23 @@ export default function App() {
   );
 
   /**
-   * AGENTS & METHODOLOGY VIEW (Sections 4, 5, 8, 9)
+   * WHAT WE CHECK VIEW (Plain-English Guide for Non-Technical Users)
    */
   const renderArchitectureView = () => (
     <div className="space-y-8">
       <div className="max-w-3xl">
         <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-          Agentic Architecture & Guardrails
+          How WebAudit AI Works
         </span>
         <h2 className="text-3xl font-extrabold tracking-tight mt-1">
-          7 Specialised Audit Agents, One Human-in-the-Loop Workflow
+          7 Simple Steps to Check Your Website
         </h2>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-          WebAudit AI operates as an AI-assisted auditing pipeline rather than a generic chatbot. Deterministic checks collect verifiable evidence first; AI interprets impact, prioritises fixes, and explains recommendations in plain language.
+          We run real, automated checks on your website first—measuring speed, Google readiness, phone friendliness, and ease of use—then translate everything into a plain-English action plan you can follow right away.
         </p>
       </div>
 
-      {/* Automation Flow Diagram */}
+      {/* Step-by-Step Visual Flow */}
       <div
         className={`rounded-none border p-6 sm:p-8 ${
           darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
@@ -4142,27 +4163,27 @@ export default function App() {
       >
         <h3 className="font-bold text-lg mb-5 flex items-center gap-2">
           <Layers className="w-5 h-5 text-sky-500" />
-          High-Level Automation Flow
+          What Happens When You Click &ldquo;Check Website&rdquo;
         </h3>
 
         <div className="flex flex-col items-center space-y-3">
-          <div className="px-5 py-2.5 rounded-none bg-sky-600 text-white text-sm font-semibold shadow-md">
-            1. Public Website URL Submission + SSRF Validation
+          <div className="px-5 py-2.5 rounded-none bg-sky-600 text-white text-sm font-semibold shadow-md text-center">
+            1. You Enter Your Website Link (Checked for Safety)
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
-          <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold">
-            2. Website Scanner Agent (Retrieve Pages, HTML & Viewport Context)
+          <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold text-center">
+            2. We Open Your Public Page (Just Like a Visitor or Google)
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
 
-          {/* Parallel Audit Modules */}
+          {/* 5 Core Checks */}
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {[
-              { title: 'Technical SEO', mod: 'Module A', desc: 'HTTPS, canonical, robots, sitemap, headings' },
-              { title: 'On-Page SEO', mod: 'Module B', desc: 'Titles, metas, content clarity, internal links' },
-              { title: 'Performance & Mobile', mod: 'Module C', desc: 'Core Web Vitals, viewport, image size' },
-              { title: 'Accessibility', mod: 'Module D', desc: 'Alt text, contrast, labels, landmarks' },
-              { title: 'UI/UX Review', mod: 'Module E', desc: 'Visual hierarchy, spacing, CTAs (Advisory)' },
+              { title: 'Google Setup', mod: 'Check 1', desc: 'Security lock (HTTPS), working links, and search guides' },
+              { title: 'Search Titles & Copy', mod: 'Check 2', desc: 'Google headline, preview text, headings, and photo descriptions' },
+              { title: 'Speed & Phones', mod: 'Check 3', desc: 'Loading speed, image sizes, and smartphone screen fit' },
+              { title: 'Ease of Use', mod: 'Check 4', desc: 'Readable colours, photo descriptions, and clear form labels' },
+              { title: 'Design & Layout', mod: 'Check 5', desc: 'Clean spacing, visual flow, and easy-to-find buttons' },
             ].map((m) => (
               <div
                 key={m.mod}
@@ -4178,17 +4199,17 @@ export default function App() {
           </div>
 
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
-          <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold">
-            4. AI Recommendation & Reporting Agent (Module F — Consolidate & Explain)
+          <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold text-center">
+            4. Plain-English Summary &amp; Top 3 Fixes to Do First
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
-          <div className="px-5 py-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
-            5. Transparent Dashboard, Exportable Report & Human Verification
+          <div className="px-5 py-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold text-center">
+            5. Your Visual Report Card (Ready to Print, Save as PDF, or Share)
           </div>
         </div>
       </div>
 
-      {/* Agent Responsibility Cards */}
+      {/* Step-by-Step Responsibility Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {AGENT_PIPELINE.map((agent) => (
           <div
@@ -4206,46 +4227,46 @@ export default function App() {
             <h4 className="font-bold text-base">{agent.name}</h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">{agent.role}</p>
             <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-              <strong>Evidence Input:</strong> {agent.evidence}
+              <strong>What it looks at:</strong> {agent.evidence}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Reliability, Limitations & Safety Matrix (Section 9) */}
+      {/* Safety, Honesty & Control Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {[
           {
-            title: 'Responsible Scanning & Security',
+            title: 'Safe & Read-Only Checking',
             icon: Shield,
             color: 'text-emerald-500',
             items: [
-              'Public websites only — login-protected pages are excluded.',
-              'SSRF protection blocks localhost, private IPs (10.x, 192.168.x, 172.16-31.x), and cloud metadata endpoints (169.254.169.254).',
-              'Page text is handled strictly as untrusted input, never as AI instructions.',
-              'Strict scan caps on page count, timeouts, and redirects.',
+              'We only look at public pages—nothing on your website is ever changed or edited.',
+              'Private, password-protected, and internal company addresses are automatically blocked.',
+              'Your page content is read safely as plain text and never runs harmful scripts.',
+              'Quick built-in time limits keep every check fast and gentle on your website.',
             ],
           },
           {
-            title: 'SEO & Measurement Integrity',
+            title: 'Honest, Transparent Scoring',
             icon: BarChart3,
             color: 'text-sky-500',
             items: [
-              'Audit scores are NOT Google ranking scores and never guarantee rankings.',
-              'Deterministic checks calculate all numerical scores transparently.',
-              'Core Web Vitals distinguish laboratory tests from real-user field data.',
-              'Keyword and copy recommendations remain advisory.',
+              'Your score measures website health and quality—it is not a secret Google ranking guarantee.',
+              'Every score is calculated with clear, open math—never guessed or made up by AI.',
+              'Speed results clearly tell you whether numbers come from a live test or real visitor data.',
+              'Title and wording suggestions are helpful ideas you can adjust to match your brand.',
             ],
           },
           {
-            title: 'Human-in-the-Loop Verification',
+            title: 'You Always Stay in Control',
             icon: UserCheck,
             color: 'text-sky-500',
             items: [
-              'Automated accessibility checks do not replace full manual Web Content Accessibility Guidelines certification.',
-              'AI UI/UX commentary is advisory and requires designer judgement.',
-              'Every finding surfaces traceable evidence where available.',
-              'Users can verify or dismiss findings before exporting reports.',
+              'Automated accessibility checks catch common issues, though a quick manual check is still great practice.',
+              'Design suggestions are friendly advice—you decide what fits your business best.',
+              'Every single issue explains what we found, why it matters, and what you can do.',
+              'You can check off or dismiss any item before printing or saving your PDF report.',
             ],
           },
         ].map((card) => {
