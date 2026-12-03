@@ -2597,41 +2597,37 @@ export default function App() {
       if (!deterministicResult && consolidatedFindings.length > 0) {
         const getVisualTarget = (f) => {
           const title = (f.title || '').toLowerCase();
-          if (
-            /sitemap\.xml|robots\.txt|https|meta description|page title|social media preview|hidden from google|noindex/.test(
-              title
-            )
-          ) {
-            return null;
-          }
           if (f.selector) {
             return { selectors: [f.selector], tag: 'FIX THIS ELEMENT' };
           }
           if (/search box/.test(title)) {
-            return { selectors: ['header', 'nav'], tag: 'ADD SEARCH BAR HERE' };
+            return { selectors: ['header', 'nav', 'main'], tag: 'ADD SEARCH BAR HERE' };
           }
           if (/button|clickable|placeholder|dead/.test(title)) {
             return {
-              selectors: ['a[href="#"]', 'button:not([aria-label])', 'main button', 'button'],
+              selectors: ['a[href="#"]', 'button:not([aria-label])', 'main button', 'button', 'a'],
               tag: 'FIX THIS BUTTON',
             };
           }
           if (/navigation|menu/.test(title)) {
-            return { selectors: ['nav', 'header'], tag: 'CHECK MENU HERE' };
+            return { selectors: ['nav', 'header', 'main'], tag: 'CHECK MENU HERE' };
           }
           if (/image|alt/.test(title)) {
-            return { selectors: ['img:not([alt])', 'img[alt=""]', 'main img', 'img'], tag: 'FIX THIS IMAGE' };
+            return { selectors: ['img:not([alt])', 'img[alt=""]', 'main img', 'img', 'main'], tag: 'FIX THIS IMAGE' };
           }
           if (/above-the-fold|cta|value proposition|headline|h1/.test(title)) {
-            return { selectors: ['h1', 'main section:first-of-type', 'main'], tag: 'CHECK HERO & MAIN BUTTON' };
+            return { selectors: ['h1', 'main section:first-of-type', 'main', 'body'], tag: 'CHECK HERO & MAIN BUTTON' };
           }
-          if (/contrast|accessibility|keyboard/.test(title)) {
-            return { selectors: ['main button', 'main a', 'form', 'main'], tag: 'CHECK CONTRAST & ACCESS' };
+          if (/contrast|accessibility|keyboard|label|form/.test(title)) {
+            return { selectors: ['main button', 'main a', 'form', 'main', 'body'], tag: 'CHECK CONTRAST & ACCESS' };
           }
           if (/speed|paint|performance|vital|mobile/.test(title)) {
-            return { selectors: ['main img', 'main section:first-of-type', 'header'], tag: 'CHECK TOP PAGE AREA' };
+            return { selectors: ['main img', 'main section:first-of-type', 'header', 'body'], tag: 'CHECK TOP PAGE AREA' };
           }
-          return null;
+          return {
+            selectors: ['h1', 'header', 'main section:first-of-type', 'main', 'body'],
+            tag: 'CHECK PAGE HEADER & SEO',
+          };
         };
 
         const visualItems = consolidatedFindings
@@ -2679,15 +2675,8 @@ export default function App() {
           for (const f of consolidatedFindings) {
             if (f.problemImage) continue;
             const title = (f.title || '').toLowerCase();
-            if (
-              /sitemap\.xml|robots\.txt|https|meta description|page title|social media preview|hidden from google|noindex/.test(
-                title
-              )
-            ) {
-              continue;
-            }
-            let rect = null;
-            let tag = 'FIX THIS AREA';
+            let rect = { left: 8, top: 8, width: shotW - 16, height: Math.min(280, Math.round(shotH * 0.35)) };
+            let tag = 'CHECK PAGE AREA';
             if (/search box/.test(title)) {
               rect = { left: 8, top: 4, width: shotW - 16, height: Math.min(90, Math.round(shotH * 0.12)) };
               tag = 'ADD SEARCH BAR HERE';
@@ -2703,19 +2692,20 @@ export default function App() {
             } else if (/image|alt/.test(title)) {
               rect = { left: 12, top: 80, width: shotW - 24, height: Math.min(260, Math.round(shotH * 0.32)) };
               tag = 'CHECK IMAGES HERE';
-            } else if (/contrast|accessibility|keyboard/.test(title)) {
+            } else if (/contrast|accessibility|keyboard|label|form/.test(title)) {
               rect = { left: 12, top: 120, width: shotW - 24, height: Math.min(260, Math.round(shotH * 0.32)) };
               tag = 'CHECK CONTRAST & ACCESS';
             } else if (/speed|paint|performance|vital|mobile/.test(title)) {
               rect = { left: 8, top: 0, width: shotW - 16, height: Math.min(300, Math.round(shotH * 0.38)) };
-              tag = 'CHECK TOP LOADING AREA';
+              tag = 'CHECK TOP PAGE AREA';
+            } else if (/sitemap|robots|https|meta|title|seo|social|noindex/.test(title)) {
+              rect = { left: 8, top: 4, width: shotW - 16, height: Math.min(220, Math.round(shotH * 0.28)) };
+              tag = 'CHECK PAGE HEADER & SEO';
             }
-            if (rect) {
-              const cropped = await cropRegionWithHighlight(lhFullShot, rect, tag);
-              if (cropped) {
-                f.problemImage = cropped;
-                f.problemTag = tag;
-              }
+            const cropped = await cropRegionWithHighlight(lhFullShot, rect, tag);
+            if (cropped) {
+              f.problemImage = cropped;
+              f.problemTag = tag;
             }
           }
         }
