@@ -80,11 +80,50 @@ export async function runSiteCheck(rawUrl) {
   const hasOgTitle = /<meta[^>]+property=["']og:title["']/i.test(html);
   const hasOgDesc = /<meta[^>]+property=["']og:description["']/i.test(html);
   const hasNoindex = /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+  const navBlockMatch = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi) || [];
+  const headerBlockMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/gi) || [];
+  const navHtml = navBlockMatch.join(' ') || headerBlockMatch.join(' ');
+  const navLinkCount = (navHtml.match(/<a\b[^>]+href=/gi) || []).length;
+  const hasNavMenu = navBlockMatch.length > 0 || navLinkCount >= 2;
+  const hasSiteSearch =
+    /<input\b[^>]*(?:type=["']search["']|placeholder=["'][^"']*search[^"']*["']|aria-label=["'][^"']*search[^"']*["']|name=["'](q|s|search|query)["'])|role=["']search["']/i.test(
+      html
+    );
 
   const h1Matches = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi) || [];
   const h2Matches = html.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/gi) || [];
   const imgTags = html.match(/<img\b[^>]*>/gi) || [];
-  const imgsMissingAlt = imgTags.filter((tag) => !/\balt=["'][^"']+["']/i.test(tag)).length;
+  const missingAltImgs = imgTags.filter((tag) => !/\balt=["'][^"']+["']/i.test(tag));
+  const imgsMissingAlt = missingAltImgs.length;
+  const missingAltSnippets = missingAltImgs.slice(0, 3).map((t) => t.replace(/\s+/g, ' ').slice(0, 220));
+
+  // Button functionality & accessibility checks
+  const buttonMatches = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi) || [];
+  const totalButtons = buttonMatches.length;
+  const unlabeledButtonTags = buttonMatches.filter((btn) => {
+    const hasAriaOrTitle = /\b(aria-label|title)=["'][^"']+["']/i.test(btn);
+    const innerText = btn
+      .replace(/^<button\b[^>]*>/i, '')
+      .replace(/<\/button>$/i, '')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+    return !hasAriaOrTitle && !innerText;
+  });
+  const unlabeledButtons = unlabeledButtonTags.length;
+  const unlabeledButtonSnippets = unlabeledButtonTags
+    .slice(0, 3)
+    .map((b) => b.replace(/\s+/g, ' ').slice(0, 220));
+
+  const clickableDivTags = html.match(/<(?:div|span)\b[^>]*\bonclick=[^>]*>/gi) || [];
+  const clickableDivSpans = clickableDivTags.length;
+  const clickableDivSnippets = clickableDivTags.slice(0, 3).map((t) => t.replace(/\s+/g, ' ').slice(0, 220));
+
+  const deadActionLinkTags =
+    html.match(/<a\b[^>]*href=["'](?:#|javascript:void\(0\)|javascript:;|)["'][^>]*>[\s\S]*?<\/a>/gi) || [];
+  const deadActionLinks = deadActionLinkTags.length;
+  const deadLinkSnippets = deadActionLinkTags
+    .slice(0, 3)
+    .map((t) => t.replace(/\s+/g, ' ').slice(0, 220));
 
   const robotsOk = robotsRes.status === 'fulfilled' && robotsRes.value.ok;
   const sitemapOk = sitemapRes.status === 'fulfilled' && sitemapRes.value.ok;
@@ -143,6 +182,20 @@ export async function runSiteCheck(rawUrl) {
     robotsOk,
     sitemapOk,
     linksChecked: checkedLinks.length,
+    internalLinkCount: internalUrls.length,
+    hasNavMenu,
+    navLinkCount,
+    hasSiteSearch,
+    totalButtons,
+    unlabeledButtons,
+    clickableDivSpans,
+    deadActionLinks,
+    snippets: {
+      missingAlt: missingAltSnippets,
+      unlabeledButtons: unlabeledButtonSnippets,
+      clickableDivs: clickableDivSnippets,
+      deadLinks: deadLinkSnippets,
+    },
     brokenLinks,
     sanitizedHtml,
   };

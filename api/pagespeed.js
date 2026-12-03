@@ -13,14 +13,21 @@ export default async function handler(req, res) {
 
   const apiKey = userKey || process.env.PAGESPEED_API_KEY || '';
 
+  const ALLOWED_CATS = ['performance', 'accessibility', 'seo', 'best-practices'];
+  const rawCats = typeof req.query.categories === 'string' ? req.query.categories.trim() : '';
+  const requestedCats = rawCats
+    ? rawCats
+        .split(',')
+        .map((c) => c.trim().toLowerCase())
+        .filter((c) => ALLOWED_CATS.includes(c))
+    : ALLOWED_CATS;
+  const categories = requestedCats.length > 0 ? requestedCats : ALLOWED_CATS;
+
   const params = new URLSearchParams({
     url: rawUrl,
     strategy,
   });
-  params.append('category', 'performance');
-  params.append('category', 'accessibility');
-  params.append('category', 'seo');
-  params.append('category', 'best-practices');
+  categories.forEach((cat) => params.append('category', cat));
   if (apiKey) {
     params.append('key', apiKey);
   }

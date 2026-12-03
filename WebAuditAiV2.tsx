@@ -489,13 +489,15 @@ function validatePublicUrl(rawInput) {
  * evidence-backed findings across Technical SEO, On-Page SEO, Performance,
  * Mobile Experience, Accessibility, and structural UI/UX indicators.
  */
-function runDeterministicHtmlAudit(htmlString, targetUrl) {
+function runDeterministicHtmlAudit(htmlString, targetUrl, selectedModules = AUDIT_CATEGORIES.map((c) => c.id)) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(htmlString, 'text/html');
   const findings = [];
+  const activeSet = new Set(selectedModules);
   let idCounter = 1;
 
   const addFinding = (item) => {
+    if (!activeSet.has(item.category)) return;
     findings.push({
       id: `det-${idCounter++}`,
       detectionType: 'Measured',
@@ -666,6 +668,52 @@ function runDeterministicHtmlAudit(htmlString, targetUrl) {
     });
   }
 
+  const hasNoindexDom = /noindex/i.test(robotsMeta?.getAttribute('content') || '');
+  if (hasNoindexDom) {
+    addFinding({
+      title: 'Website is hidden from Google search results',
+      category: 'On-Page SEO',
+      priority: 'High',
+      evidence: 'Detected a "noindex" robots meta tag blocking search engines from indexing this page.',
+      explanation: 'Customers searching on Google will not be able to find or navigate to this page from search results.',
+      recommendation: 'Remove the "noindex" setting in your page SEO options so Google can index and display your page.',
+      humanVerificationRequired: false,
+    });
+  }
+
+  const internalNavLinks = links.filter((a) => {
+    const href = (a.getAttribute('href') || '').trim();
+    return href && href !== '#' && !/^(mailto:|tel:|javascript:)/i.test(href);
+  });
+  if (!navLandmark && internalNavLinks.length < 2) {
+    addFinding({
+      title: 'No clear navigation menu found to explore your website',
+      category: 'On-Page SEO',
+      priority: 'Medium',
+      evidence: `No <nav> menu detected and only ${internalNavLinks.length} navigable page link(s) found.`,
+      explanation: 'Visitors and search engines rely on a clear navigation menu and internal links to move throughout your website.',
+      recommendation: 'Add a top navigation menu (<nav>) linking to your main pages so visitors and Google can browse your site easily.',
+      humanVerificationRequired: false,
+    });
+  }
+
+  const hasSiteSearchDom = Boolean(
+    doc.querySelector(
+      'input[type="search"], [role="search"], input[placeholder*="search" i], input[aria-label*="search" i], input[name="q"], input[name="s"], input[name="search"]'
+    )
+  );
+  if (!hasSiteSearchDom) {
+    addFinding({
+      title: 'No on-site search box found for visitors',
+      category: 'On-Page SEO',
+      priority: 'Low',
+      evidence: 'No search input or search bar was detected on this page.',
+      explanation: 'Visitors looking for a specific product, service, or answer may leave if they cannot quickly search your site.',
+      recommendation: 'Add a simple search bar in your top header or navigation menu so visitors can find content faster.',
+      humanVerificationRequired: true,
+    });
+  }
+
   const genericAnchorTexts = links.filter((a) =>
     ['click here', 'read more', 'more', 'here', 'go'].includes(a.textContent.trim().toLowerCase())
   );
@@ -803,6 +851,43 @@ function runDeterministicHtmlAudit(htmlString, targetUrl) {
     });
   }
 
+  const buttonEls = Array.from(doc.querySelectorAll('button'));
+  const unlabeledBtnsDom = buttonEls.filter((b) => {
+    const text = (b.textContent || '').trim();
+    const aria = (b.getAttribute('aria-label') || '').trim();
+    const titleAttr = (b.getAttribute('title') || '').trim();
+    return !text && !aria && !titleAttr;
+  });
+  if (unlabeledBtnsDom.length > 0) {
+    addFinding({
+      title: `${unlabeledBtnsDom.length} ${unlabeledBtnsDom.length === 1 ? 'button has' : 'buttons have'} no readable label`,
+      category: 'Accessibility',
+      priority: 'High',
+      codeSnippets: unlabeledBtnsDom.slice(0, 3).map((b) => b.outerHTML.replace(/\s+/g, ' ').slice(0, 220)),
+      evidence: `Found ${unlabeledBtnsDom.length} icon-only or empty <button> element(s) without visible text or screen-reader label.`,
+      explanation: 'Visitors using screen readers cannot tell what an unlabeled button does.',
+      recommendation: 'Add visible button text or a descriptive aria-label to every icon button.',
+      humanVerificationRequired: true,
+    });
+  }
+
+  const deadActionLinksDom = links.filter((a) => {
+    const href = (a.getAttribute('href') || '').trim().toLowerCase();
+    return href === '#' || href === '' || href.startsWith('javascript:');
+  });
+  if (deadActionLinksDom.length > 0) {
+    addFinding({
+      title: `${deadActionLinksDom.length} dead or placeholder ${deadActionLinksDom.length === 1 ? 'button/link goes' : 'buttons/links go'} nowhere`,
+      category: 'UI/UX',
+      priority: 'High',
+      codeSnippets: deadActionLinksDom.slice(0, 3).map((a) => a.outerHTML.replace(/\s+/g, ' ').slice(0, 220)),
+      evidence: `Found ${deadActionLinksDom.length} link/button(s) pointing to empty "#" or dead targets.`,
+      explanation: 'Buttons that do nothing when clicked frustrate visitors and reduce trust in your website.',
+      recommendation: 'Link every button to a real page or working action, or remove placeholder buttons.',
+      humanVerificationRequired: true,
+    });
+  }
+
   // --- MODULE E: STRUCTURAL UI/UX INDICATORS ---
   const clickableDivs = Array.from(doc.querySelectorAll('div[onclick], span[onclick]'));
   if (clickableDivs.length > 0) {
@@ -871,11 +956,13 @@ function runDeterministicHtmlAudit(htmlString, targetUrl) {
  * Computes category and overall scores strictly from detected findings
  * using documented weights (High: -18, Medium: -9, Low: -4).
  */
-function calculateTransparentScores(findings) {
+function calculateTransparentScores(findings, activeModules = AUDIT_CATEGORIES.map((c) => c.id)) {
   const categoryScores = {};
   const categoryBreakdown = {};
+  const selectedCats = AUDIT_CATEGORIES.filter((cat) => activeModules.includes(cat.id));
+  const catsToScore = selectedCats.length > 0 ? selectedCats : AUDIT_CATEGORIES;
 
-  AUDIT_CATEGORIES.forEach((cat) => {
+  catsToScore.forEach((cat) => {
     const catFindings = findings.filter((f) => f.category === cat.id && f.verificationStatus !== 'Dismissed');
     let deduction = 0;
     const counts = { High: 0, Medium: 0, Low: 0 };
@@ -897,7 +984,9 @@ function calculateTransparentScores(findings) {
   });
 
   const allScores = Object.values(categoryScores);
-  const overall = Math.round(allScores.reduce((acc, s) => acc + s, 0) / allScores.length);
+  const overall = allScores.length
+    ? Math.round(allScores.reduce((acc, s) => acc + s, 0) / allScores.length)
+    : 100;
 
   return { overall, categoryScores, categoryBreakdown };
 }
@@ -957,14 +1046,36 @@ async function probePublicUrlLatency(targetUrl) {
  * Gracefully handles HTTP 429 anonymous quota exhaustion and supports an
  * optional user-supplied PageSpeed Insights API key.
  */
-async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey = '') {
+async function fetchPageSpeedInsights(
+  targetUrl,
+  strategy = 'mobile',
+  psiApiKey = '',
+  selectedModules = AUDIT_CATEGORIES.map((c) => c.id)
+) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 22000);
+
+  // Map ONLY user-selected categories to Google PageSpeed Insights categories
+  const psiCatSet = new Set();
+  if (selectedModules.includes('Performance') || selectedModules.includes('Mobile Experience')) {
+    psiCatSet.add('performance');
+  }
+  if (selectedModules.includes('Accessibility')) {
+    psiCatSet.add('accessibility');
+  }
+  if (selectedModules.includes('Technical SEO') || selectedModules.includes('On-Page SEO')) {
+    psiCatSet.add('seo');
+  }
+  if (selectedModules.includes('UI/UX')) {
+    psiCatSet.add('best-practices');
+  }
+  const psiCategories = psiCatSet.size > 0 ? Array.from(psiCatSet) : ['performance'];
 
   try {
     const proxyParams = new URLSearchParams({
       url: targetUrl,
       strategy,
+      categories: psiCategories.join(','),
     });
     if (psiApiKey && psiApiKey.trim()) {
       proxyParams.append('key', psiApiKey.trim());
@@ -990,10 +1101,7 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
         url: targetUrl,
         strategy,
       });
-      directParams.append('category', 'performance');
-      directParams.append('category', 'accessibility');
-      directParams.append('category', 'seo');
-      directParams.append('category', 'best-practices');
+      psiCategories.forEach((cat) => directParams.append('category', cat));
       if (psiApiKey && psiApiKey.trim()) {
         directParams.append('key', psiApiKey.trim());
       }
@@ -1101,6 +1209,7 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
     const measuredFindings = [];
     let lhId = 1;
     auditMap.forEach(({ key, category, priority }) => {
+      if (!selectedModules.includes(category)) return;
       const a = audits[key];
       if (!a || typeof a.score !== 'number' || a.score >= 0.9) return;
       const cleanDesc = (a.description || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
@@ -1113,6 +1222,12 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
         ? `Failed automated ${strategy} check${itemText ? ` — ${itemText}` : ''}`
         : `Measured on ${strategy}: ${Math.round(a.score * 100)}/100${itemText ? ` (${itemText})` : ''}`;
 
+      const lhSnippets = (Array.isArray(a.details?.items) ? a.details.items : [])
+        .map((item) => item?.node?.snippet || item?.items?.[0]?.node?.snippet || '')
+        .filter(Boolean)
+        .slice(0, 3)
+        .map((s) => String(s).replace(/\s+/g, ' ').slice(0, 220));
+
       measuredFindings.push({
         id: `psi-${lhId++}`,
         title: a.title,
@@ -1123,6 +1238,7 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
         evidence: evidenceText,
         explanation: cleanDesc || `Flagged "${a.title}" during live ${strategy} inspection.`,
         recommendation: `Inspect the "${key}" audit in PageSpeed Insights and resolve the flagged page elements or assets.`,
+        codeSnippets: lhSnippets,
         humanVerificationRequired: category === 'Accessibility' || category === 'On-Page SEO',
         verificationStatus: 'Pending',
         reviewerNote: '',
@@ -1160,7 +1276,7 @@ async function fetchPageSpeedInsights(targetUrl, strategy = 'mobile', psiApiKey 
 // SERVER-SIDE SEO & WEBSITE HEALTH CHECK (/api/sitecheck)
 // ============================================================================
 
-async function fetchSiteCheck(targetUrl) {
+async function fetchSiteCheck(targetUrl, selectedModules = AUDIT_CATEGORIES.map((c) => c.id)) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
   try {
@@ -1172,9 +1288,11 @@ async function fetchSiteCheck(targetUrl) {
     const data = await res.json();
     if (!data?.ok) return { ok: false, error: data?.error };
 
+    const activeSet = new Set(selectedModules);
     const findings = [];
     let idCounter = 1;
-    const add = (item) =>
+    const add = (item) => {
+      if (!activeSet.has(item.category)) return;
       findings.push({
         id: `site-${idCounter++}`,
         detectionType: 'Measured',
@@ -1183,6 +1301,7 @@ async function fetchSiteCheck(targetUrl) {
         verificationStatus: 'Pending',
         ...item,
       });
+    };
 
     if (!data.isHttps) {
       add({
@@ -1199,6 +1318,7 @@ async function fetchSiteCheck(targetUrl) {
         title: 'Homepage is missing a page title',
         category: 'On-Page SEO',
         priority: 'High',
+        codeSnippets: ['<!-- Add inside <head> -->\n<title>Your Business Name — Main Service</title>'],
         evidence: 'No <title> tag was found on your homepage.',
         explanation: 'The page title is the blue clickable headline shown on Google search results and browser tabs.',
         recommendation: 'Add a clear 50–60 character title describing your business and main service in your website settings.',
@@ -1209,6 +1329,9 @@ async function fetchSiteCheck(targetUrl) {
         title: 'Homepage is missing a search preview description',
         category: 'On-Page SEO',
         priority: 'High',
+        codeSnippets: [
+          '<!-- Add inside <head> -->\n<meta name="description" content="Write a clear 140–160 character summary of your business and what you offer." />',
+        ],
         evidence: 'Your homepage does not have a meta description.',
         explanation: 'Without one, Google may show random text from your page instead of your real business summary.',
         recommendation: 'Add a unique 140–160 character summary explaining what you offer and why visitors should click.',
@@ -1220,6 +1343,7 @@ async function fetchSiteCheck(targetUrl) {
         category: 'On-Page SEO',
         priority: 'Medium',
         selector: 'main, header, h2',
+        codeSnippets: ['<!-- Add inside <main> at the top of your page -->\n<h1>Your Clear Main Page Headline</h1>'],
         evidence: 'Your page has 0 main H1 headings.',
         explanation: 'A clear main headline helps both visitors and Google understand what your page is about immediately.',
         recommendation: 'Set your main top headline to Heading 1 (H1) in your page editor.',
@@ -1230,6 +1354,7 @@ async function fetchSiteCheck(targetUrl) {
         title: 'Page is missing phone screen sizing settings',
         category: 'Mobile Experience',
         priority: 'High',
+        codeSnippets: ['<!-- Add inside <head> -->\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />'],
         evidence: 'No mobile viewport tag was detected in your page header.',
         explanation: 'Mobile visitors may see tiny, zoomed-out desktop text that is hard to read or tap.',
         recommendation: 'Enable responsive mobile settings in your website builder or add the standard viewport meta tag.',
@@ -1240,19 +1365,68 @@ async function fetchSiteCheck(targetUrl) {
         title: 'Missing robots.txt search crawler guide',
         category: 'Technical SEO',
         priority: 'Low',
+        codeSnippets: ['<!-- Save as public/robots.txt -->\nUser-agent: *\nAllow: /'],
         evidence: 'Checked /robots.txt and no file was found.',
         explanation: 'A robots.txt file tells Google and AI search tools which pages they are welcome to read.',
         recommendation: 'Add a simple robots.txt file to your site root allowing search engines to crawl public pages.',
       });
     }
     if (!data.sitemapOk) {
+      const originUrl = (() => {
+        try {
+          return new URL(data.finalUrl || targetUrl).origin;
+        } catch {
+          return 'https://yourdomain.com';
+        }
+      })();
       add({
         title: 'Missing sitemap.xml page directory',
         category: 'Technical SEO',
         priority: 'Low',
+        codeSnippets: [
+          `<!-- Save as public/sitemap.xml -->\n<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${originUrl}/</loc></url>\n</urlset>`,
+        ],
         evidence: 'Checked /sitemap.xml and no sitemap was found.',
         explanation: 'A sitemap helps Google discover all your important pages faster, especially new ones.',
         recommendation: 'Generate a sitemap.xml in your CMS (WordPress, Wix, Shopify, or Next.js/Vite) and submit it in Google Search Console.',
+      });
+    }
+    if (data.hasNoindex) {
+      add({
+        title: 'Website is hidden from Google search results',
+        category: 'On-Page SEO',
+        priority: 'High',
+        codeSnippets: ['<!-- Replace noindex inside <head> with: -->\n<meta name="robots" content="index, follow" />'],
+        evidence: 'Detected a "noindex" tag telling Google and search engines not to list this page.',
+        explanation: 'Customers searching for your business on Google will not be able to find this page.',
+        recommendation: 'Turn on search engine indexing in your website settings (remove the "noindex" tag) once your site is ready for visitors.',
+      });
+    }
+    if (!data.hasNavMenu && (data.internalLinkCount || 0) < 2) {
+      add({
+        title: 'No clear navigation menu found to explore your website',
+        category: 'On-Page SEO',
+        priority: 'Medium',
+        codeSnippets: [
+          '<!-- Add inside <header> -->\n<nav aria-label="Main navigation">\n  <a href="/">Home</a>\n  <a href="/about">About</a>\n  <a href="/contact">Contact</a>\n</nav>',
+        ],
+        evidence: `Found ${data.navLinkCount || 0} navigation menu links and ${data.internalLinkCount || 0} internal page links.`,
+        explanation: 'Without a clear menu and internal links, both visitors and Google struggle to navigate to your other pages.',
+        recommendation: 'Add a clear top navigation menu linking to your key pages (such as About, Services, Pricing, and Contact).',
+      });
+    }
+    if (!data.hasSiteSearch) {
+      add({
+        title: 'No on-site search box found for visitors',
+        category: 'On-Page SEO',
+        priority: 'Low',
+        codeSnippets: [
+          '<!-- Add inside <header> or <nav> -->\n<form role="search" action="/search">\n  <input type="search" name="q" placeholder="Search this site..." aria-label="Search" />\n  <button type="submit">Search</button>\n</form>',
+        ],
+        evidence: 'No search input or search bar was detected on your page.',
+        explanation: 'Visitors looking for a specific product, service, or answer may leave if they cannot quickly search your site.',
+        recommendation: 'Add a simple search bar in your top header or navigation menu so visitors can find content faster.',
+        humanVerificationRequired: true,
       });
     }
     if (!data.hasOgTags) {
@@ -1260,6 +1434,9 @@ async function fetchSiteCheck(targetUrl) {
         title: 'Missing social media preview card tags',
         category: 'On-Page SEO',
         priority: 'Low',
+        codeSnippets: [
+          '<!-- Add inside <head> -->\n<meta property="og:title" content="Your Website Title" />\n<meta property="og:description" content="Short description for WhatsApp & LinkedIn previews." />',
+        ],
         evidence: 'No Open Graph title or description tags were found.',
         explanation: 'When someone shares your link on WhatsApp, Facebook, or LinkedIn, it may appear as a plain link instead of a rich card.',
         recommendation: 'Add a social sharing title, description, and preview image in your page SEO settings.',
@@ -1271,9 +1448,57 @@ async function fetchSiteCheck(targetUrl) {
         category: 'Accessibility',
         priority: data.imgsMissingAlt >= 3 ? 'High' : 'Medium',
         selector: 'img:not([alt]), img[alt=""]',
+        codeSnippets: data.snippets?.missingAlt || [],
         evidence: `Found ${data.imgsMissingAlt} out of ${data.totalImages} images without alt text descriptions.`,
         explanation: 'Search engines and visitors using screen readers cannot tell what those images show.',
         recommendation: 'Add a short, plain-English description to each important photo in your website media editor.',
+        humanVerificationRequired: true,
+      });
+    }
+    if (data.unlabeledButtons > 0) {
+      add({
+        title: `${data.unlabeledButtons} ${data.unlabeledButtons === 1 ? 'button has' : 'buttons have'} no readable label`,
+        category: 'Accessibility',
+        priority: 'High',
+        codeSnippets: data.snippets?.unlabeledButtons || [],
+        evidence: `Found ${data.unlabeledButtons} out of ${data.totalButtons} button(s) with no visible text or screen-reader label.`,
+        explanation: 'Visitors using screen readers only hear "button" and cannot tell what clicking it will do.',
+        recommendation: 'Add clear text inside every button or add a short descriptive label (aria-label) for icon-only buttons.',
+        humanVerificationRequired: true,
+      });
+    }
+    if (data.clickableDivSpans > 0) {
+      add({
+        title: `${data.clickableDivSpans} clickable ${data.clickableDivSpans === 1 ? 'item is' : 'items are'} not built as a real button`,
+        category: 'Accessibility',
+        priority: 'Medium',
+        codeSnippets: data.snippets?.clickableDivs || [],
+        evidence: `Detected ${data.clickableDivSpans} clickable <div>/<span> element(s) instead of native <button> controls.`,
+        explanation: 'People navigating with a keyboard or assistive device often cannot reach or press fake buttons.',
+        recommendation: 'Replace clickable text/boxes with real HTML <button> elements so they work with both mouse and keyboard.',
+        humanVerificationRequired: true,
+      });
+    }
+    if (data.deadActionLinks > 0) {
+      add({
+        title: `${data.deadActionLinks} dead or placeholder ${data.deadActionLinks === 1 ? 'button/link goes' : 'buttons/links go'} nowhere`,
+        category: 'UI/UX',
+        priority: 'High',
+        codeSnippets: data.snippets?.deadLinks || [],
+        evidence: `Found ${data.deadActionLinks} action link(s) pointing to empty "#" or dead placeholder targets.`,
+        explanation: 'When visitors tap a button that does nothing, it feels broken and lowers trust in your website.',
+        recommendation: 'Connect every button and menu link to a real page or working action, or remove unused placeholder buttons.',
+        humanVerificationRequired: true,
+      });
+    }
+    if ((data.totalButtons || 0) === 0 && (data.internalLinkCount || 0) === 0) {
+      add({
+        title: 'No interactive buttons or clear call-to-action found',
+        category: 'UI/UX',
+        priority: 'Medium',
+        evidence: 'Detected 0 <button> elements and 0 internal action links on the page.',
+        explanation: 'Visitors need an obvious button (such as "Contact Us", "Book Now", or "Get Started") to know what step to take next.',
+        recommendation: 'Add one clear, high-contrast action button near the top of your page guiding visitors to your main goal.',
         humanVerificationRequired: true,
       });
     }
@@ -1377,12 +1602,18 @@ async function runAxeAccessibilityAudit(htmlString, targetUrl) {
         .replace(/\s+/g, ' ')
         .trim();
 
+      const axeSnippets = (v.nodes || [])
+        .slice(0, 3)
+        .map((n) => String(n?.html || '').replace(/\s+/g, ' ').slice(0, 220))
+        .filter(Boolean);
+
       return {
         id: `axe-${v.id}-${idx + 1}`,
         axeRuleId: v.id,
         severity: severityLabel,
         selector: typeof firstTarget === 'string' ? firstTarget : '',
         elementSnippet: v.nodes?.[0]?.html ? String(v.nodes[0].html).slice(0, 140) : '',
+        codeSnippets: axeSnippets,
         title: v.help,
         category: 'Accessibility',
         priority,
@@ -1788,7 +2019,11 @@ function buildDeterministicFallbackSummary(targetUrl, deterministicResult) {
 // ============================================================================
 
 function generateMarkdownReport(audit) {
-  const { overall, categoryBreakdown } = calculateTransparentScores(audit.findings);
+  const activeModules = audit.selectedModules?.length
+    ? audit.selectedModules
+    : AUDIT_CATEGORIES.map((c) => c.id);
+  const activeCats = AUDIT_CATEGORIES.filter((c) => activeModules.includes(c.id));
+  const { overall, categoryBreakdown } = calculateTransparentScores(audit.findings, activeModules);
   const lines = [
     `# WebAudit AI — Website Quality & SEO Audit Report`,
     ``,
@@ -1797,7 +2032,8 @@ function generateMarkdownReport(audit) {
     `- **Audited URL:** ${audit.url}`,
     `- **Audit Date:** ${new Date(audit.timestamp).toLocaleString()}`,
     `- **Inspection Mode:** ${audit.modeLabel}`,
-    `- **Overall Audit Score:** ${overall}/100 *(Calculated deterministically from detected findings)*`,
+    `- **Checked Areas (${activeCats.length}/6):** ${activeCats.map((c) => c.label).join(', ')}`,
+    `- **Overall Audit Score:** ${overall}/100 *(Calculated from selected categories only)*`,
     ``,
     `## Important Positioning & Disclaimer`,
     `WebAudit AI provides measurable checks and advisory optimisation opportunities. An audit score is **not** a Google ranking score and does not guarantee search rankings. Automated accessibility and AI UI/UX observations require human verification before implementation.`,
@@ -1805,7 +2041,7 @@ function generateMarkdownReport(audit) {
     `## Category Score Breakdown`,
     `| Audit Category | Score | High | Medium | Low |`,
     `| :--- | :---: | :---: | :---: | :---: |`,
-    ...AUDIT_CATEGORIES.map((c) => {
+    ...activeCats.map((c) => {
       const b = categoryBreakdown[c.id];
       return `| ${c.label} | ${b.score}/100 | ${b.counts.High} | ${b.counts.Medium} | ${b.counts.Low} |`;
     }),
@@ -2115,6 +2351,26 @@ export default function App() {
       return;
     }
 
+    if (selectedModules.length === 0) {
+      const msg = 'Please select at least 1 area to check.';
+      setUrlError(msg);
+      setShowCheckupOptions(true);
+      showToast(msg, 'error');
+      return;
+    }
+
+    if (
+      viewportMode === 'Desktop (1440px)' &&
+      selectedModules.includes('Mobile Experience')
+    ) {
+      const msg =
+        'Phone Friendliness is unrelated to Computer Only mode. Please unselect Phone Friendliness or switch "Test On" to Phone & Computer, then select again.';
+      setUrlError(msg);
+      setShowCheckupOptions(true);
+      showToast(msg, 'error');
+      return;
+    }
+
     if (inputMode === 'html' && !rawHtml.trim() && !overrideHtml) {
       const msg = 'Please paste valid HTML markup or switch to Public URL mode.';
       setUrlError(msg);
@@ -2126,22 +2382,32 @@ export default function App() {
     setActiveAgentIndex(0);
     setCompletedAgents([]);
     setCurrentAudit(null);
+    setCategoryFilter('All');
+    setPriorityFilter('All');
 
     try {
-      // Run Deterministic DOM Analysis if HTML is provided (Custom HTML or Sample Snapshot)
+      const activeModules = selectedModules.length > 0 ? [...selectedModules] : AUDIT_CATEGORIES.map((c) => c.id);
+
+      // Run Deterministic DOM Analysis ONLY for selected categories if HTML is provided
       let deterministicResult = null;
       if (rawHtml && rawHtml.trim().length > 20) {
-        deterministicResult = runDeterministicHtmlAudit(rawHtml, validation.url);
+        deterministicResult = runDeterministicHtmlAudit(rawHtml, validation.url, activeModules);
       }
 
-      // Kick off live Google PageSpeed Insights & real SEO/Health check in parallel with agent animation
+      // Only invoke live engines required by the selected categories
+      const needsSiteCheck = activeModules.some((m) =>
+        ['Technical SEO', 'On-Page SEO', 'Mobile Experience', 'Accessibility', 'UI/UX'].includes(m)
+      );
+      const needsAxe = activeModules.includes('Accessibility');
+
       const initialPsiStrategy = viewportMode.toLowerCase().includes('desktop (1440px)') ? 'desktop' : 'mobile';
       const psiPromise = !deterministicResult
-        ? fetchPageSpeedInsights(validation.url, initialPsiStrategy, psiApiKey)
+        ? fetchPageSpeedInsights(validation.url, initialPsiStrategy, psiApiKey, activeModules)
         : Promise.resolve(null);
-      const siteCheckPromise = !deterministicResult
-        ? fetchSiteCheck(validation.url)
-        : Promise.resolve(null);
+      const siteCheckPromise =
+        !deterministicResult && needsSiteCheck
+          ? fetchSiteCheck(validation.url, activeModules)
+          : Promise.resolve(null);
 
       // Animate Agent 0: Website Scanner
       await new Promise((r) => setTimeout(r, 180));
@@ -2155,7 +2421,7 @@ export default function App() {
         setActiveAgentIndex(i);
         if (i === 3 && !deterministicResult) {
           [psiResult, siteCheckResult] = await Promise.all([psiPromise, siteCheckPromise]);
-        } else if (i === 4) {
+        } else if (i === 4 && needsAxe) {
           const htmlForAxe =
             rawHtml && rawHtml.trim().length > 20
               ? rawHtml
@@ -2226,6 +2492,80 @@ export default function App() {
       const severityRank = { High: 0, Medium: 1, Low: 2 };
       consolidatedFindings.sort((a, b) => severityRank[a.priority] - severityRank[b.priority]);
 
+      // Capture targeted visual problem images (cropped & red-highlighted on the actual part of the live page)
+      if (!deterministicResult && consolidatedFindings.length > 0) {
+        const getVisualTarget = (f) => {
+          const title = (f.title || '').toLowerCase();
+          if (
+            /sitemap\.xml|robots\.txt|https|meta description|page title|social media preview|hidden from google|noindex/.test(
+              title
+            )
+          ) {
+            return null;
+          }
+          if (f.selector) {
+            return { selectors: [f.selector], tag: 'FIX THIS ELEMENT' };
+          }
+          if (/search box/.test(title)) {
+            return { selectors: ['header', 'nav'], tag: 'ADD SEARCH BAR HERE' };
+          }
+          if (/button|clickable|placeholder|dead/.test(title)) {
+            return {
+              selectors: ['a[href="#"]', 'button:not([aria-label])', 'main button', 'button'],
+              tag: 'FIX THIS BUTTON',
+            };
+          }
+          if (/navigation|menu/.test(title)) {
+            return { selectors: ['nav', 'header'], tag: 'CHECK MENU HERE' };
+          }
+          if (/image|alt/.test(title)) {
+            return { selectors: ['img:not([alt])', 'img[alt=""]', 'main img', 'img'], tag: 'FIX THIS IMAGE' };
+          }
+          if (/above-the-fold|cta|value proposition|headline|h1/.test(title)) {
+            return { selectors: ['h1', 'main section:first-of-type', 'main'], tag: 'CHECK HERO & MAIN BUTTON' };
+          }
+          if (/contrast|accessibility|keyboard/.test(title)) {
+            return { selectors: ['main button', 'main a', 'form', 'main'], tag: 'CHECK CONTRAST & ACCESS' };
+          }
+          if (/speed|paint|performance|vital|mobile/.test(title)) {
+            return { selectors: ['main img', 'main section:first-of-type', 'header'], tag: 'CHECK TOP PAGE AREA' };
+          }
+          return null;
+        };
+
+        const visualItems = consolidatedFindings
+          .map((f) => {
+            const target = getVisualTarget(f);
+            return target ? { id: f.id, selectors: target.selectors, tag: target.tag } : null;
+          })
+          .filter(Boolean);
+
+        if (visualItems.length > 0) {
+          try {
+            const visRes = await fetch('/api/visual-locate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: validation.url, items: visualItems }),
+            });
+            const ct = visRes.headers.get('content-type') || '';
+            if (visRes.ok && ct.includes('application/json')) {
+              const visData = await visRes.json();
+              if (visData?.ok && visData.images) {
+                const tagMap = Object.fromEntries(visualItems.map((v) => [v.id, v.tag]));
+                consolidatedFindings.forEach((f) => {
+                  if (visData.images[f.id]) {
+                    f.problemImage = visData.images[f.id];
+                    f.problemTag = tagMap[f.id] || 'FIX HERE';
+                  }
+                });
+              }
+            }
+          } catch {
+            // Visual locator unavailable (e.g. serverless production)
+          }
+        }
+      }
+
       const modeLabel = presetName
         ? `Sample Snapshot (${presetName}) • Deterministic DOM + ${usedLiveAI ? 'Gemini AI' : 'Heuristic'}`
         : deterministicResult
@@ -2246,6 +2586,7 @@ export default function App() {
         viewportMode,
         pageLimit,
         sourceHtml: rawHtml || null,
+        selectedModules: [...selectedModules],
         siteCheck: siteCheckResult?.ok ? siteCheckResult.data : null,
         axeSummary: axeResult?.ok ? axeResult.summary : null,
         extractedMeta: deterministicResult?.extractedMeta || null,
@@ -2344,7 +2685,12 @@ export default function App() {
 
     setIsRetestingPsi(true);
     try {
-      const psi = await fetchPageSpeedInsights(currentAudit.url, strategy, activeKey);
+      const psi = await fetchPageSpeedInsights(
+        currentAudit.url,
+        strategy,
+        activeKey,
+        currentAudit.selectedModules || selectedModules
+      );
       if (psi.ok) {
         const updatedAudit = {
           ...currentAudit,
@@ -2390,7 +2736,7 @@ export default function App() {
   // Computed transparent scores & filtered findings
   const computedScores = useMemo(() => {
     if (!currentAudit) return null;
-    return calculateTransparentScores(currentAudit.findings);
+    return calculateTransparentScores(currentAudit.findings, currentAudit.selectedModules);
   }, [currentAudit]);
 
   const filteredFindings = useMemo(() => {
@@ -2625,7 +2971,21 @@ export default function App() {
                         <span>Test On:</span>
                         <select
                           value={viewportMode}
-                          onChange={(e) => setViewportMode(e.target.value)}
+                          onChange={(e) => {
+                            const nextMode = e.target.value;
+                            setViewportMode(nextMode);
+                            if (
+                              nextMode === 'Desktop (1440px)' &&
+                              selectedModules.includes('Mobile Experience')
+                            ) {
+                              showToast(
+                                'Phone Friendliness is unrelated to Computer Only mode — please unselect it or switch Test On.',
+                                'error'
+                              );
+                            } else if (urlError) {
+                              setUrlError('');
+                            }
+                          }}
                           className={`rounded-none border px-2 py-1 text-xs font-medium ${
                             darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
                           }`}
@@ -2641,14 +3001,35 @@ export default function App() {
                   <div className="flex flex-wrap gap-2">
                     {AUDIT_CATEGORIES.map((cat) => {
                       const active = selectedModules.includes(cat.id);
+                      const isConflictingMobile =
+                        cat.id === 'Mobile Experience' &&
+                        active &&
+                        viewportMode === 'Desktop (1440px)';
                       const Icon = cat.icon;
                       return (
                         <button
                           key={cat.id}
                           type="button"
-                          onClick={() => toggleModule(cat.id)}
+                          onClick={() => {
+                            const willSelect = !active;
+                            toggleModule(cat.id);
+                            if (
+                              cat.id === 'Mobile Experience' &&
+                              willSelect &&
+                              viewportMode === 'Desktop (1440px)'
+                            ) {
+                              showToast(
+                                'Phone Friendliness is unrelated to Computer Only mode — please choose another option.',
+                                'error'
+                              );
+                            } else if (urlError) {
+                              setUrlError('');
+                            }
+                          }}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold border transition-all cursor-pointer ${
-                            active
+                            isConflictingMobile
+                              ? 'bg-[#FF3B5C]/15 border-[#FF3B5C] text-[#E11D48] dark:text-[#FF4D6D]'
+                              : active
                               ? 'bg-sky-600/10 border-sky-500/40 text-sky-700 dark:text-sky-300'
                               : darkMode
                               ? 'bg-slate-900 border-slate-800 text-slate-500'
@@ -2661,6 +3042,38 @@ export default function App() {
                       );
                     })}
                   </div>
+
+                  {viewportMode === 'Desktop (1440px)' &&
+                    selectedModules.includes('Mobile Experience') && (
+                      <div className="p-3 border-2 border-[#FF3B5C] bg-[#FF3B5C]/10 text-xs text-[#E11D48] dark:text-[#FF4D6D] flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                          Phone Friendliness is unrelated to Computer Only mode. Please select again:
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedModules((prev) => prev.filter((id) => id !== 'Mobile Experience'));
+                              setUrlError('');
+                            }}
+                            className="px-2.5 py-1 border border-[#FF3B5C] bg-white dark:bg-slate-900 text-[#E11D48] dark:text-[#FF4D6D] font-semibold cursor-pointer"
+                          >
+                            Unselect Phone Friendliness
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewportMode('Desktop + Mobile');
+                              setUrlError('');
+                            }}
+                            className="px-2.5 py-1 bg-[#00A8FF] text-white font-semibold cursor-pointer"
+                          >
+                            Switch to Phone &amp; Computer
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </div>
               )}
             </div>
@@ -2900,6 +3313,10 @@ export default function App() {
             {/* INTERACTIVE VISUAL EVALUATION BOARD (Stars, Badges & Element of Evaluation Meters) */}
             {(() => {
               const bd = computedScores.categoryBreakdown;
+              const auditSelected = currentAudit.selectedModules?.length
+                ? currentAudit.selectedModules
+                : AUDIT_CATEGORIES.map((c) => c.id);
+              const activeReportCats = AUDIT_CATEGORIES.filter((c) => auditSelected.includes(c.id));
               const starScore = (computedScores.overall / 20).toFixed(2);
               const filledStars = Math.round(computedScores.overall / 20);
               const totalActiveIssues = currentAudit.findings.filter(
@@ -2912,6 +3329,7 @@ export default function App() {
                   label: 'Speed Star',
                   icon: Zap,
                   bg: 'bg-[#00C853]',
+                  show: auditSelected.includes('Performance'),
                   unlocked: (bd['Performance']?.score ?? 0) >= 85,
                 },
                 {
@@ -2919,6 +3337,7 @@ export default function App() {
                   label: 'Google Ready',
                   icon: Search,
                   bg: 'bg-[#00A8FF]',
+                  show: auditSelected.includes('On-Page SEO'),
                   unlocked: (bd['On-Page SEO']?.score ?? 0) >= 85,
                 },
                 {
@@ -2926,6 +3345,7 @@ export default function App() {
                   label: 'Open to All',
                   icon: Heart,
                   bg: 'bg-[#FF6B00]',
+                  show: auditSelected.includes('Accessibility'),
                   unlocked: (bd['Accessibility']?.score ?? 0) >= 85,
                 },
                 {
@@ -2933,6 +3353,7 @@ export default function App() {
                   label: 'Phone Pro',
                   icon: Smartphone,
                   bg: 'bg-[#FFB800]',
+                  show: auditSelected.includes('Mobile Experience'),
                   unlocked: (bd['Mobile Experience']?.score ?? 0) >= 85,
                 },
                 {
@@ -2940,6 +3361,7 @@ export default function App() {
                   label: 'Safe Shield',
                   icon: Shield,
                   bg: 'bg-[#2563EB]',
+                  show: auditSelected.includes('Technical SEO'),
                   unlocked: currentAudit.siteCheck ? currentAudit.siteCheck.isHttps : (bd['Technical SEO']?.score ?? 0) >= 85,
                 },
                 {
@@ -2947,9 +3369,10 @@ export default function App() {
                   label: 'Top Polish',
                   icon: Trophy,
                   bg: 'bg-[#FF3B5C]',
+                  show: true,
                   unlocked: computedScores.overall >= 85,
                 },
-              ];
+              ].filter((b) => b.show);
 
               const unlockedCount = badges.filter((b) => b.unlocked).length;
 
@@ -3100,8 +3523,9 @@ export default function App() {
                     </div>
 
                     <div className="space-y-3">
-                      {AUDIT_CATEGORIES.map((cat) => {
+                      {activeReportCats.map((cat) => {
                         const info = bd[cat.id];
+                        if (!info) return null;
                         const Icon = cat.icon;
                         const active = categoryFilter === cat.id;
                         const score = info.score;
@@ -3173,36 +3597,52 @@ export default function App() {
                 </div>
               );
             })()}
-            {/* 4 CORE AUDIT PILLARS — 5-SECOND VISUAL OVERVIEW */}
+            {/* 4 CORE AUDIT PILLARS — ONLY SELECTED CATEGORIES SHOWN */}
             {(() => {
               const bd = computedScores.categoryBreakdown;
-              const pillars = [
+              const auditSelected = currentAudit.selectedModules?.length
+                ? currentAudit.selectedModules
+                : AUDIT_CATEGORIES.map((c) => c.id);
+              const avgOf = (ids) => {
+                const valid = ids.filter((id) => auditSelected.includes(id) && bd[id]);
+                if (!valid.length) return null;
+                return Math.round(valid.reduce((acc, id) => acc + bd[id].score, 0) / valid.length);
+              };
+              const sumIssues = (ids) =>
+                ids.filter((id) => auditSelected.includes(id) && bd[id]).reduce((acc, id) => acc + bd[id].total, 0);
+
+              const rawPillars = [
                 {
                   id: 'pagespeed',
                   name: 'PageSpeed',
-                  score: Math.round(((bd['Performance']?.score ?? 100) + (bd['Mobile Experience']?.score ?? 100)) / 2),
-                  issues: (bd['Performance']?.total ?? 0) + (bd['Mobile Experience']?.total ?? 0),
-                  passed: Math.max(0, 8 - ((bd['Performance']?.total ?? 0) + (bd['Mobile Experience']?.total ?? 0))),
-                  filterCat: 'Performance',
+                  cats: ['Performance', 'Mobile Experience'],
+                  score: avgOf(['Performance', 'Mobile Experience']),
+                  issues: sumIssues(['Performance', 'Mobile Experience']),
+                  passed: Math.max(0, 8 - sumIssues(['Performance', 'Mobile Experience'])),
+                  filterCat: auditSelected.includes('Performance') ? 'Performance' : 'Mobile Experience',
                   summary: 'How fast your website loads on phones and computers.',
                   icon: Gauge,
                 },
                 {
                   id: 'seo',
                   name: 'SEO Analysis',
-                  score: Math.round(((bd['Technical SEO']?.score ?? 100) + (bd['On-Page SEO']?.score ?? 100)) / 2),
-                  issues: (bd['Technical SEO']?.total ?? 0) + (bd['On-Page SEO']?.total ?? 0),
-                  passed: Math.max(0, 10 - ((bd['Technical SEO']?.total ?? 0) + (bd['On-Page SEO']?.total ?? 0))),
-                  filterCat: 'On-Page SEO',
-                  summary: 'How clearly Google can read, index, and display your pages.',
+                  cats: ['Technical SEO', 'On-Page SEO'],
+                  score: avgOf(['Technical SEO', 'On-Page SEO']),
+                  issues: sumIssues(['Technical SEO', 'On-Page SEO']),
+                  passed: Math.max(0, 10 - sumIssues(['Technical SEO', 'On-Page SEO'])),
+                  filterCat: auditSelected.includes('On-Page SEO') ? 'On-Page SEO' : 'Technical SEO',
+                  summary: currentAudit.siteCheck
+                    ? `${currentAudit.siteCheck.hasNoindex ? 'Blocked from Google search' : 'Searchable on Google'} • ${currentAudit.siteCheck.hasNavMenu ? 'Navigation menu found' : 'No menu detected'} (${currentAudit.siteCheck.internalLinkCount ?? currentAudit.siteCheck.linksChecked ?? 0} internal links).`
+                    : 'How clearly Google can read, index, and display your pages.',
                   icon: Search,
                 },
                 {
                   id: 'accessibility',
                   name: 'Accessibility',
-                  score: bd['Accessibility']?.score ?? 100,
-                  issues: bd['Accessibility']?.total ?? 0,
-                  passed: currentAudit.axeSummary?.passedRules ?? Math.max(0, 6 - (bd['Accessibility']?.total ?? 0)),
+                  cats: ['Accessibility'],
+                  score: avgOf(['Accessibility']),
+                  issues: sumIssues(['Accessibility']),
+                  passed: currentAudit.axeSummary?.passedRules ?? Math.max(0, 6 - sumIssues(['Accessibility'])),
                   filterCat: 'Accessibility',
                   summary: currentAudit.axeSummary
                     ? `axe-core: ${currentAudit.axeSummary.severityCounts.Critical} Critical • ${currentAudit.axeSummary.severityCounts.Serious} Serious • ${currentAudit.axeSummary.severityCounts.Moderate} Moderate • ${currentAudit.axeSummary.severityCounts.Minor} Minor.`
@@ -3213,18 +3653,21 @@ export default function App() {
                 {
                   id: 'health',
                   name: 'Website Health',
-                  score: Math.round(((bd['Technical SEO']?.score ?? 100) + (bd['UI/UX']?.score ?? 100)) / 2),
-                  issues: (bd['UI/UX']?.total ?? 0) + (currentAudit.siteCheck?.brokenLinks?.length ?? 0),
-                  passed: currentAudit.siteCheck
+                  cats: ['Technical SEO', 'UI/UX'],
+                  score: avgOf(['Technical SEO', 'UI/UX']),
+                  issues: sumIssues(['UI/UX']) + (auditSelected.includes('Technical SEO') ? (currentAudit.siteCheck?.brokenLinks?.length ?? 0) : 0),
+                  passed: currentAudit.siteCheck && auditSelected.includes('Technical SEO')
                     ? Math.max(0, (currentAudit.siteCheck.linksChecked || 0) - (currentAudit.siteCheck.brokenLinks?.length || 0) + (currentAudit.siteCheck.isHttps ? 1 : 0))
-                    : Math.max(0, 6 - (bd['UI/UX']?.total ?? 0)),
-                  filterCat: 'Technical SEO',
-                  summary: currentAudit.siteCheck
+                    : Math.max(0, 6 - sumIssues(['UI/UX'])),
+                  filterCat: auditSelected.includes('UI/UX') ? 'UI/UX' : 'Technical SEO',
+                  summary: currentAudit.siteCheck && auditSelected.includes('Technical SEO')
                     ? `${currentAudit.siteCheck.isHttps ? 'HTTPS active' : 'No HTTPS'} • ${currentAudit.siteCheck.linksChecked} links checked (${currentAudit.siteCheck.brokenLinks?.length || 0} broken).`
                     : 'Security, working links, mobile fit, and layout stability.',
                   icon: Shield,
                 },
               ];
+              const pillars = rawPillars.filter((p) => p.score !== null);
+              if (pillars.length === 0) return null;
 
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
@@ -3540,7 +3983,9 @@ export default function App() {
             </div>
           </section>
 
-          {/* PERFORMANCE VITALS + RESPONSIVE VIEWPORT INSPECTOR */}
+          {/* WEBSITE SPEED & LOADING (Only shown when Page Speed is selected) */}
+          {(!currentAudit.selectedModules ||
+            currentAudit.selectedModules.includes('Performance')) && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Core Web Vitals Panel (Clearly Labeled Lab vs Field + Visible Public URL) */}
             {(() => {
@@ -3899,6 +4344,7 @@ export default function App() {
               </div>
             )}
           </section>
+          )}
 
           {/* DETAILED FINDINGS EXPLORER WITH HUMAN-IN-THE-LOOP CONTROLS */}
           <section
@@ -3942,9 +4388,14 @@ export default function App() {
                     darkMode ? 'bg-slate-950 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
                   }`}
                 >
-                  <option value="All">All Categories</option>
-                  {AUDIT_CATEGORIES.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
+                  <option value="All">All Selected Categories</option>
+                  {AUDIT_CATEGORIES.filter((c) =>
+                    (currentAudit.selectedModules?.length
+                      ? currentAudit.selectedModules
+                      : AUDIT_CATEGORIES.map((x) => x.id)
+                    ).includes(c.id)
+                  ).map((c) => (
+                    <option key={c.id} value={c.id}>{c.friendlyLabel}</option>
                   ))}
                 </select>
 
@@ -4072,6 +4523,50 @@ export default function App() {
                               </p>
                             </div>
                           </div>
+
+                          {/* Visual Problem Preview (Actual part of the website to fix — no raw HTML) */}
+                          {finding.problemImage ? (
+                            <div className="mt-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                  Where to Fix on Your Website
+                                </div>
+                                <span className="px-2 py-0.5 border font-pixel text-[10px] font-bold uppercase bg-[#FF3B5C]/15 text-[#E11D48] dark:text-[#FF4D6D] border-[#FF3B5C]">
+                                  {finding.problemTag || 'Problem Area Highlighted'}
+                                </span>
+                              </div>
+                              <div
+                                className={`border-2 overflow-hidden ${
+                                  darkMode ? 'bg-[#0D0E1B] border-slate-700' : 'bg-white border-[#14141F]'
+                                } pixel-shadow-sm`}
+                              >
+                                <img
+                                  src={finding.problemImage}
+                                  alt={`Visual location for ${finding.title}`}
+                                  className="w-full max-h-72 object-contain bg-slate-100 dark:bg-slate-950 block"
+                                  loading="lazy"
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <div
+                              className={`p-3 border text-xs flex items-start gap-2 ${
+                                darkMode
+                                  ? 'bg-[#0D0E1B] border-slate-800 text-slate-300'
+                                  : 'bg-sky-50/70 border-sky-200 text-slate-700'
+                              }`}
+                            >
+                              <Info className="w-4 h-4 text-[#00A8FF] shrink-0 mt-0.5" />
+                              <div>
+                                <strong>Where to fix this:</strong>{' '}
+                                {/sitemap\.xml|robots\.txt|https/i.test(finding.title || '')
+                                  ? 'In your website hosting or domain dashboard (this is a site file/setting, not a visible block on the page).'
+                                  : /meta description|page title|social media|hidden from google/i.test(finding.title || '')
+                                  ? 'In your website builder’s Page SEO Settings (e.g., WordPress Yoast/RankMath, Wix SEO panel, or Shopify Preferences).'
+                                  : 'Check the highlighted area described above on your website editor.'}
+                              </div>
+                            </div>
+                          )}
 
                           {/* Affected URL & Human Verification Controls */}
                           <div
@@ -4489,7 +4984,7 @@ export default function App() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {auditHistory.map((item) => {
-            const scores = calculateTransparentScores(item.findings);
+            const scores = calculateTransparentScores(item.findings, item.selectedModules);
             const highCount = item.findings.filter((f) => f.priority === 'High' && f.verificationStatus !== 'Dismissed').length;
             return (
               <div
