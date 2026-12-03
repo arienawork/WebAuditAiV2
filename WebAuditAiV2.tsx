@@ -1120,11 +1120,10 @@ async function fetchPageSpeedInsights(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 22000);
 
-  // Map ONLY user-selected categories to Google PageSpeed Insights categories
-  const psiCatSet = new Set();
-  if (selectedModules.includes('Performance') || selectedModules.includes('Mobile Experience')) {
-    psiCatSet.add('performance');
-  }
+  // Map user-selected categories to Google PageSpeed Insights categories.
+  // Note: 'performance' is included so Lighthouse always captures full-page-screenshot for visual
+  // "Where to Fix" highlights; unselected categories are strictly skipped from findings, scores & UI.
+  const psiCatSet = new Set(['performance']);
   if (selectedModules.includes('Accessibility')) {
     psiCatSet.add('accessibility');
   }
@@ -1134,7 +1133,7 @@ async function fetchPageSpeedInsights(
   if (selectedModules.includes('UI/UX')) {
     psiCatSet.add('best-practices');
   }
-  const psiCategories = psiCatSet.size > 0 ? Array.from(psiCatSet) : ['performance'];
+  const psiCategories = Array.from(psiCatSet);
 
   try {
     const proxyParams = new URLSearchParams({
@@ -2667,8 +2666,13 @@ export default function App() {
           }
         }
 
-        // Vercel / serverless fallback: crop targeted regions directly from Lighthouse's live full-page-screenshot
-        const lhFullShot = psiResult?.ok ? psiResult.fullPageScreenshot : null;
+        // Vercel / serverless fallback: crop targeted regions directly from Lighthouse's live screenshot
+        const lhFullShot = psiResult?.ok
+          ? psiResult.fullPageScreenshot ||
+            (psiResult.finalScreenshot
+              ? { data: psiResult.finalScreenshot, width: 360, height: 640 }
+              : null)
+          : null;
         if (lhFullShot?.data) {
           const shotW = lhFullShot.width || 412;
           const shotH = lhFullShot.height || 823;
