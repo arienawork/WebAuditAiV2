@@ -1040,6 +1040,71 @@ async function probePublicUrlLatency(targetUrl) {
 }
 
 /**
+ * Crops a targeted region from Lighthouse's full-page-screenshot on an offscreen canvas
+ * and draws a crisp red highlight box + plain-English label (works on Vercel & localhost).
+ */
+async function cropRegionWithHighlight(fullScreenshot, rect, label = 'FIX HERE') {
+  if (typeof document === 'undefined' || !fullScreenshot?.data || !rect) return null;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        const scale = fullScreenshot.width ? imgW / fullScreenshot.width : 1;
+
+        const rx = Math.max(0, Math.round((rect.left ?? 8) * scale));
+        const ry = Math.max(0, Math.round((rect.top ?? 0) * scale));
+        const rw = Math.min(imgW - rx, Math.max(40, Math.round((rect.width ?? (fullScreenshot.width - 16)) * scale)));
+        const rh = Math.min(imgH - ry, Math.max(24, Math.round((rect.height ?? 100) * scale)));
+
+        const padY = Math.round(70 * scale);
+        const cropY = Math.max(0, ry - padY);
+        const rawCropH = Math.min(imgH - cropY, Math.max(Math.round(200 * scale), rh + padY * 2));
+        const cropH = Math.min(rawCropH, Math.round(440 * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = imgW;
+        canvas.height = Math.max(1, cropH);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(null);
+
+        ctx.drawImage(img, 0, cropY, imgW, canvas.height, 0, 0, imgW, canvas.height);
+
+        const boxY = ry - cropY;
+        const boxH = Math.min(rh, Math.max(20, canvas.height - boxY - 6));
+
+        ctx.fillStyle = 'rgba(255, 59, 92, 0.13)';
+        ctx.fillRect(rx, boxY, rw, boxH);
+        ctx.strokeStyle = '#FF3B5C';
+        ctx.lineWidth = Math.max(3, Math.round(3 * scale));
+        ctx.strokeRect(rx, boxY, rw, boxH);
+
+        const fontSize = Math.max(10, Math.round(11 * scale));
+        ctx.font = `bold ${fontSize}px monospace`;
+        const textW = Math.ceil(ctx.measureText(label).width);
+        const tagW = textW + Math.round(14 * scale);
+        const tagH = Math.round(20 * scale);
+        const tagX = Math.min(Math.max(4, rx), Math.max(4, imgW - tagW - 4));
+        const tagY = boxY >= tagH + 4 ? boxY - tagH : Math.min(canvas.height - tagH - 4, boxY + boxH + 2);
+
+        ctx.fillStyle = '#FF3B5C';
+        ctx.fillRect(tagX, tagY, tagW, tagH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, tagX + Math.round(7 * scale), tagY + tagH / 2);
+
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = fullScreenshot.data;
+  });
+}
+
+/**
  * Queries the public Google PageSpeed Insights v5 API for real Lighthouse Lab
  * telemetry, Chrome UX Report (CrUX) Field telemetry (when available), and
  * measurable failing SEO/Performance/Accessibility audits.
@@ -1206,12 +1271,39 @@ async function fetchPageSpeedInsights(
       { key: 'heading-order', category: 'Accessibility', priority: 'Medium' },
     ];
 
+    const fullPageScreenshot = audits['full-page-screenshot']?.details?.screenshot || null;
+    const finalScreenshot = audits['final-screenshot']?.details?.data || null;
+
+    const findNodeRect = (audit, key) => {
+      const scan = (items) => {
+        if (!Array.isArray(items)) return null;
+        for (const item of items) {
+          if (item?.node?.boundingRect && (item.node.boundingRect.width > 0 || item.node.boundingRect.height > 0)) {
+            return item.node.boundingRect;
+          }
+          if (Array.isArray(item?.items)) {
+            const nested = scan(item.items);
+            if (nested) return nested;
+          }
+        }
+        return null;
+      };
+      let r = scan(audit?.details?.items);
+      if (!r && key === 'largest-contentful-paint') {
+        r = scan(audits['largest-contentful-paint-element']?.details?.items);
+      }
+      if (!r && key === 'cumulative-layout-shift') {
+        r = scan(audits['layout-shifts']?.details?.items);
+      }
+      return r;
+    };
+
     const measuredFindings = [];
     let lhId = 1;
-    auditMap.forEach(({ key, category, priority }) => {
-      if (!selectedModules.includes(category)) return;
+    for (const { key, category, priority } of auditMap) {
+      if (!selectedModules.includes(category)) continue;
       const a = audits[key];
-      if (!a || typeof a.score !== 'number' || a.score >= 0.9) return;
+      if (!a || typeof a.score !== 'number' || a.score >= 0.9) continue;
       const cleanDesc = (a.description || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
       const itemCount = Array.isArray(a.details?.items) ? a.details.items.length : 0;
       const isBinary = a.scoreDisplayMode === 'binary' || a.score === 0;
@@ -1228,6 +1320,12 @@ async function fetchPageSpeedInsights(
         .slice(0, 3)
         .map((s) => String(s).replace(/\s+/g, ' ').slice(0, 220));
 
+      const rect = findNodeRect(a, key);
+      const problemImage =
+        rect && fullPageScreenshot
+          ? await cropRegionWithHighlight(fullPageScreenshot, rect, 'FIX THIS ELEMENT')
+          : null;
+
       measuredFindings.push({
         id: `psi-${lhId++}`,
         title: a.title,
@@ -1239,17 +1337,21 @@ async function fetchPageSpeedInsights(
         explanation: cleanDesc || `Flagged "${a.title}" during live ${strategy} inspection.`,
         recommendation: `Inspect the "${key}" audit in PageSpeed Insights and resolve the flagged page elements or assets.`,
         codeSnippets: lhSnippets,
+        problemImage,
+        problemTag: problemImage ? 'EXACT ELEMENT HIGHLIGHTED' : null,
         humanVerificationRequired: category === 'Accessibility' || category === 'On-Page SEO',
         verificationStatus: 'Pending',
         reviewerNote: '',
       });
-    });
+    }
 
     return {
       ok: true,
       labVitals,
       fieldVitals,
       measuredFindings,
+      fullPageScreenshot,
+      finalScreenshot,
     };
   } catch (err) {
     const probe = await probePublicUrlLatency(targetUrl);
@@ -2562,6 +2664,55 @@ export default function App() {
             }
           } catch {
             // Visual locator unavailable (e.g. serverless production)
+          }
+        }
+
+        // Vercel / serverless fallback: crop targeted regions directly from Lighthouse's live full-page-screenshot
+        const lhFullShot = psiResult?.ok ? psiResult.fullPageScreenshot : null;
+        if (lhFullShot?.data) {
+          const shotW = lhFullShot.width || 412;
+          const shotH = lhFullShot.height || 823;
+          for (const f of consolidatedFindings) {
+            if (f.problemImage) continue;
+            const title = (f.title || '').toLowerCase();
+            if (
+              /sitemap\.xml|robots\.txt|https|meta description|page title|social media preview|hidden from google|noindex/.test(
+                title
+              )
+            ) {
+              continue;
+            }
+            let rect = null;
+            let tag = 'FIX THIS AREA';
+            if (/search box/.test(title)) {
+              rect = { left: 8, top: 4, width: shotW - 16, height: Math.min(90, Math.round(shotH * 0.12)) };
+              tag = 'ADD SEARCH BAR HERE';
+            } else if (/navigation|menu/.test(title)) {
+              rect = { left: 8, top: 4, width: shotW - 16, height: Math.min(100, Math.round(shotH * 0.14)) };
+              tag = 'CHECK MENU HERE';
+            } else if (/above-the-fold|cta|value proposition|headline|h1/.test(title)) {
+              rect = { left: 10, top: 64, width: shotW - 20, height: Math.min(280, Math.round(shotH * 0.35)) };
+              tag = 'CHECK HERO & MAIN BUTTON';
+            } else if (/button|clickable|placeholder|dead/.test(title)) {
+              rect = { left: 12, top: 100, width: shotW - 24, height: Math.min(240, Math.round(shotH * 0.3)) };
+              tag = 'CHECK BUTTONS HERE';
+            } else if (/image|alt/.test(title)) {
+              rect = { left: 12, top: 80, width: shotW - 24, height: Math.min(260, Math.round(shotH * 0.32)) };
+              tag = 'CHECK IMAGES HERE';
+            } else if (/contrast|accessibility|keyboard/.test(title)) {
+              rect = { left: 12, top: 120, width: shotW - 24, height: Math.min(260, Math.round(shotH * 0.32)) };
+              tag = 'CHECK CONTRAST & ACCESS';
+            } else if (/speed|paint|performance|vital|mobile/.test(title)) {
+              rect = { left: 8, top: 0, width: shotW - 16, height: Math.min(300, Math.round(shotH * 0.38)) };
+              tag = 'CHECK TOP LOADING AREA';
+            }
+            if (rect) {
+              const cropped = await cropRegionWithHighlight(lhFullShot, rect, tag);
+              if (cropped) {
+                f.problemImage = cropped;
+                f.problemTag = tag;
+              }
+            }
           }
         }
       }
