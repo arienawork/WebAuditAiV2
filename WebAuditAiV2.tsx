@@ -142,50 +142,50 @@ const AGENT_PIPELINE = [
   {
     id: 'scanner',
     name: 'Website Reader',
-    role: 'Checks that your link is safe and public, then opens your page just like a normal visitor.',
-    evidence: 'Public website address, page layout, and phone/computer screen fit',
+    role: 'Checks that your website link is safe and public (or reads pasted HTML — HyperText Markup Language — code), then opens your page just like a visitor.',
+    evidence: 'Public website link or pasted HTML code, page layout, and chosen device view (Phone or Computer)',
     module: 'Step 1',
   },
   {
     id: 'technical',
     name: 'Google Setup Checker',
-    role: 'Makes sure your site uses a secure lock (HTTPS), has working links, and lets Google find your pages.',
-    evidence: 'Security lock, search crawler files, and working page links',
+    role: 'Checks if your site uses HTTPS (HyperText Transfer Protocol Secure, the padlock on safe sites), has working links, and lets Google find your pages.',
+    evidence: 'HTTPS security lock, robots.txt (search-engine access file), sitemap.xml (page map), and broken link checks',
     module: 'Step 2',
   },
   {
     id: 'onpage',
     name: 'Search Titles & Copy Checker',
-    role: 'Checks your Google headline, search preview summary, main headings, and image descriptions.',
-    evidence: 'Page titles, search previews, headlines, and photo descriptions',
+    role: 'Checks your SEO (Search Engine Optimization, how easily Google finds your site) headline, search preview text, main headings, and photo descriptions.',
+    evidence: 'Page title, search preview description, main headings, social share tags, and image descriptions',
     module: 'Step 3',
   },
   {
     id: 'performance',
     name: 'Speed & Phone Checker',
-    role: 'Measures how fast your page loads, whether anything jumps around, and how well it fits on phones.',
-    evidence: 'Loading speed, image sizes, page stability, and phone screen sizing',
+    role: 'Runs live Google PageSpeed Insights tests to measure how fast your page loads, whether anything jumps while loading, and how well it fits on phones.',
+    evidence: 'Google Lighthouse loading speed, image sizes, page stability, and phone screen sizing',
     module: 'Step 4',
   },
   {
     id: 'accessibility',
-    name: 'Ease of Use Checker',
-    role: 'Finds missing photo descriptions, unlabeled form boxes, and hard-to-read text colours.',
-    evidence: 'Text contrast, photo descriptions, button names, and form labels',
+    name: 'Ease of Use & Accessibility Checker',
+    role: 'Runs automated axe-core checks to find missing photo descriptions, unlabeled buttons or forms, and hard-to-read text colours.',
+    evidence: 'Text contrast, photo descriptions, button labels, form inputs, and screen-reader readiness',
     module: 'Step 5',
   },
   {
     id: 'uiux',
-    name: 'Design & Layout Reviewer',
-    role: 'Reviews whether your page looks clean, easy to scan, and has clear buttons for visitors.',
-    evidence: 'Visual layout, spacing, readability, and button clarity',
+    name: 'Design & Visual Problem Finder',
+    role: 'Checks your navigation menu, on-site search, and clickable buttons, and captures page screenshots with red boxes highlighting where to fix issues.',
+    evidence: 'Navigation menu, button clarity, clickable elements, and red-highlighted issue screenshots',
     module: 'Step 6',
   },
   {
     id: 'recommendation',
-    name: 'Recommendation Advisor',
-    role: 'Combines all findings into a clear summary, highlights your Top 3 fixes, and explains what to do next.',
-    evidence: 'Real results collected from Steps 1–6',
+    name: 'Action Plan & Report Builder',
+    role: 'Combines your selected checks into a 5-star rating, 4-pillar score card, "What Should You Fix First?" quests, and a printable PDF (Portable Document Format) report.',
+    evidence: 'Real measured results collected from Steps 1–6 (only the checkup areas you selected)',
     module: 'Step 7',
   },
 ];
@@ -346,64 +346,64 @@ const SAMPLE_PRESETS = [
 const PROJECT_PHASES = [
   {
     phase: 'Phase 1',
-    title: 'Foundation, Guardrails & Visual UI',
+    title: 'Foundation, Safety & Visual Design',
     timeframe: 'Month 1',
     status: 'Completed',
-    focus: 'SSRF-safe URL intake, deterministic HTML/DOM checks & responsive design system',
-    deliverable: 'Working WebAudit AI foundation',
-    evidence: 'Live URL/HTML scan, deterministic scoring & responsive UI',
+    focus: 'Safe public link checks, real HTML (HyperText Markup Language) inspection & Light/Dark design',
+    deliverable: 'Working website checker foundation',
+    evidence: 'Safe link & HTML scan, rule-based scoring & Light/Dark interface',
     activities: [
-      'Built SSRF-protected public URL intake blocking localhost & private IP ranges',
-      'Designed colourful arcade interface with Light & Dark modes',
-      'Built browser HTML/DOM inspection engine for SEO, accessibility & mobile checks',
-      'Implemented transparent deterministic scoring formula (no invented AI scores)',
-      'Added session audit history and interactive dashboard controls',
+      'Built a safe public link checker that blocks private or local network addresses',
+      'Designed a colourful arcade interface with Light & Dark modes and custom logo',
+      'Built a page checker that inspects HTML (HyperText Markup Language, the code behind web pages) for titles, links, and phone readiness',
+      'Created a clear, rule-based scoring formula (real measurements, never guessed scores)',
+      'Added scan history, customizable checkup options, and paste-your-code mode',
     ],
   },
   {
     phase: 'Phase 2',
-    title: '4-Pillar Dashboard, Live APIs & Clear Reporting',
+    title: '4-Pillar Dashboard, Live Checks & Reports',
     timeframe: 'Months 2–3',
     status: 'Completed',
-    focus: 'PageSpeed Insights, live SEO/Health checks, AI Co-Pilot & PDF/Markdown reports',
-    deliverable: 'Full visual dashboard, Top 3 Fix First plan & exportable reports',
-    evidence: '4-pillar visual cards, live /api/pagespeed + /api/sitecheck & printable PDFs',
+    focus: 'Live Google speed tests, website health checks, visual problem screenshots & printable reports',
+    deliverable: 'Full visual report card, Fix First quests & printable reports',
+    evidence: '4-pillar score cards, red-highlighted issue screenshots & PDF/file exports',
     activities: [
-      'Integrated Google PageSpeed Insights v5 via secure /api/pagespeed proxy',
-      'Added /api/sitecheck for live HTTPS, robots.txt, sitemap.xml, meta & broken link checks',
-      'Redesigned results into 4 clear pillars (PageSpeed, SEO, Accessibility, Health)',
-      'Added "What Should You Fix First?" Top 3 action plan & easy-to-read issue cards',
-      'Implemented Export .MD, Export .JSON & full-expansion Print / Save PDF reports',
+      'Connected Google PageSpeed Insights through a secure API (Application Programming Interface, a bridge to live Google speed data)',
+      'Added live checks for HTTPS (HyperText Transfer Protocol Secure, padlock encryption), robots.txt, sitemaps, and broken links',
+      'Added axe-core accessibility checks plus visual screenshots with red boxes showing where to fix issues',
+      'Grouped results into 4 clear pillars (Page Speed, Google Visibility, Accessibility, Website Health) with "What Should You Fix First?" quests',
+      'Added Export Markdown (.md), Export JSON (JavaScript Object Notation, structured data file), and Print / Save PDF (Portable Document Format) with all screenshots',
     ],
   },
   {
     phase: 'Phase 3',
-    title: 'SEO Pre-Rendering & Production Launch',
+    title: 'Search Engine Setup & Live Launch',
     timeframe: 'Month 4',
     status: 'Live on Vercel',
-    focus: 'Vite SSG pre-rendering, Open Graph & JSON-LD SEO, Vercel secrets & live demo',
-    deliverable: 'Production Vercel deployment & K-Youth presentation',
-    evidence: 'webaudit-ai-v2.vercel.app, pre-rendered HTML, robots.txt & og-image.png',
+    focus: 'Pre-built pages for Google, social preview cards & secure live hosting on Vercel',
+    deliverable: 'Live website hosted on Vercel',
+    evidence: 'webaudit-ai-v2.vercel.app, pre-built HTML pages, robots.txt & social preview image',
     activities: [
-      'Added Vite SSG pre-rendering so crawlers & AI tools read full page HTML immediately',
-      'Configured Primary Meta, Open Graph, Twitter cards, JSON-LD & 1200×630 og-image.png',
-      'Added public/robots.txt allowing search engines and Google-Extended',
-      'Secured PAGESPEED_API_KEY in Vercel environment variables with GitHub CI/CD',
-      'Ready for K-Youth Development Programme live demo & business-owner testing',
+      'Added Vite SSG (Static Site Generation, pre-building pages into ready-to-read HTML) so search engines and AI (Artificial Intelligence) tools read the page immediately',
+      'Set up page titles, descriptions, social share cards (Open Graph & 1200×630 preview image), and JSON-LD (JavaScript Object Notation for Linked Data, search-engine info tags)',
+      'Added robots.txt so Google and search engines can index the site cleanly',
+      'Stored secret API keys safely in Vercel settings with automatic GitHub CI/CD (Continuous Integration and Continuous Deployment) updates',
+      'Live on Vercel for real website owners to scan and test anytime',
     ],
   },
 ];
 
 const TECH_STACK = [
-  { component: 'Frontend', tech: 'React 19 + Vite (SSG)', purpose: 'Web application interface, interactive dashboard & static pre-rendering' },
-  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Responsive multi-device layout & custom design system' },
-  { component: 'Data Visualisation', tech: 'Recharts + Lucide Icons', purpose: 'Interactive radar/bar score charts & UI iconography' },
-  { component: 'Serverless Audit API', tech: 'Vercel Functions', purpose: 'Secure /api/pagespeed proxy & /api/sitecheck (HTTPS, robots.txt, sitemap, links)' },
-  { component: 'Performance Testing', tech: 'Google PageSpeed Insights API', purpose: 'Measured Google Lighthouse lab speed & 28-day real-user Chrome Experience data' },
-  { component: 'SEO & Page Structure Analysis', tech: 'Custom HTML Page Engine', purpose: 'Deterministic inspection of titles, descriptions, headings, links & accessibility tags' },
-  { component: 'Accessibility Testing', tech: 'axe-core', purpose: 'Automated Web Content Accessibility Guidelines and screen-reader label checks with Critical, Serious, Moderate, and Minor severity levels' },
-  { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Clear Co-Pilot recommendations & copy suggestions' },
-  { component: 'Deployment', tech: 'GitHub + Vercel', purpose: 'Version control, CI/CD & production hosting' },
+  { component: 'Frontend', tech: 'React 19 + Vite', purpose: 'Powers the interactive dashboard and pre-builds pages with SSG (Static Site Generation) so search engines read them fast' },
+  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'CSS (Cascading Style Sheets) toolkit for phone and computer layouts, Light & Dark modes, and the custom arcade look' },
+  { component: 'Charts & Icons', tech: 'Recharts + Lucide Icons', purpose: 'Interactive score charts, visual progress bars, and crisp interface icons' },
+  { component: 'Serverless Audit API', tech: 'Vercel Functions', purpose: 'Secure API (Application Programming Interface) endpoints that run live speed tests and check HTTPS, robots.txt, sitemaps, and broken links' },
+  { component: 'Speed Testing', tech: 'Google PageSpeed Insights', purpose: 'Measures real Google Lighthouse loading speed, phone friendliness, and 28-day real-visitor Chrome speed data' },
+  { component: 'SEO & Page Checker', tech: 'Custom HTML Engine', purpose: 'Checks HTML (HyperText Markup Language) for SEO (Search Engine Optimization) titles, descriptions, headings, menus, and broken links' },
+  { component: 'Accessibility Testing', tech: 'axe-core', purpose: 'Automated checks for screen-reader labels, color contrast, and easy-to-use buttons sorted from Critical to Minor' },
+  { component: 'Visual Problem Finder', tech: 'Screenshot Cropper', purpose: 'Captures page screenshots and draws red highlight boxes around problem areas so you can see exactly where to fix' },
+  { component: 'Hosting & Updates', tech: 'GitHub + Vercel', purpose: 'Stores code safely and publishes live updates automatically using CI/CD (Continuous Integration and Continuous Deployment)' },
 ];
 
 // ============================================================================
@@ -2975,8 +2975,6 @@ export default function App() {
           <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 border-2 border-[#14141F] dark:border-cyan-400 bg-[#FFB800] text-[#14141F] font-pixel text-[11px] font-bold uppercase mb-5 pixel-shadow-sm">
             <Sparkles className="w-3.5 h-3.5" />
             <span>PLAYER 1 // SEO &amp; QUALITY AUDITOR</span>
-            <span className="opacity-50">|</span>
-            <span>K-YOUTH AI</span>
           </div>
 
           <h1 className="font-pixel text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-[1.2]">
@@ -4824,22 +4822,25 @@ export default function App() {
 
         <div className="flex flex-col items-center space-y-3">
           <div className="px-5 py-2.5 rounded-none bg-sky-600 text-white text-sm font-semibold shadow-md text-center">
-            1. You Enter Your Website Link (Checked for Safety)
+            1. You Enter Your Website Link (or Paste HTML — HyperText Markup Language — Code)
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
           <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold text-center">
-            2. We Open Your Public Page (Just Like a Visitor or Google)
+            2. We Open Your Public Page Safely (Just Like a Visitor or Google)
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            3. We Run Your Selected Automated Checks
+          </div>
 
           {/* 5 Core Checks */}
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {[
-              { title: 'Google Setup', mod: 'Check 1', desc: 'Security lock (HTTPS), working links, and search guides' },
-              { title: 'Search Titles & Copy', mod: 'Check 2', desc: 'Google headline, preview text, headings, and photo descriptions' },
-              { title: 'Speed & Phones', mod: 'Check 3', desc: 'Loading speed, image sizes, and smartphone screen fit' },
-              { title: 'Ease of Use', mod: 'Check 4', desc: 'Readable colours, photo descriptions, and clear form labels' },
-              { title: 'Design & Layout', mod: 'Check 5', desc: 'Clean spacing, visual flow, and easy-to-find buttons' },
+              { title: 'Google Setup', mod: 'Check 1', desc: 'HTTPS (padlock security), robots.txt, sitemaps, and working links' },
+              { title: 'Search Titles & Copy', mod: 'Check 2', desc: 'SEO (Search Engine Optimization) titles, previews, headings, and image tags' },
+              { title: 'Speed & Phones', mod: 'Check 3', desc: 'Live Google loading speed, image sizes, and phone screen fit' },
+              { title: 'Ease of Use', mod: 'Check 4', desc: 'axe-core checks for text contrast, photo descriptions, and button labels' },
+              { title: 'Design & Screenshots', mod: 'Check 5', desc: 'Navigation menu, clickable buttons, and red-highlighted issue screenshots' },
             ].map((m) => (
               <div
                 key={m.mod}
@@ -4856,11 +4857,11 @@ export default function App() {
 
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
           <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold text-center">
-            4. Clear Summary &amp; Top 3 Fixes to Do First
+            4. 5-Star Rating, 4-Pillar Score Card &amp; &ldquo;What Should You Fix First?&rdquo; Quests
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
           <div className="px-5 py-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold text-center">
-            5. Your Visual Report Card (Ready to Print, Save as PDF, or Share)
+            5. Visual Report Card Ready to Print, Save as PDF (Portable Document Format), or Export
           </div>
         </div>
       </div>
@@ -4900,34 +4901,43 @@ export default function App() {
           {
             title: 'Safe & Read-Only Checking',
             icon: Shield,
-            color: 'text-emerald-500',
+            color: 'text-[#008A38] dark:text-[#4ADE80]',
+            cardStyle: darkMode
+              ? 'bg-[#0D2A1F] border-2 border-[#00C853]/70'
+              : 'bg-[#E8FBF0] border-2 border-[#00C853] shadow-sm',
             items: [
               'We only look at public pages—nothing on your website is ever changed or edited.',
-              'Private, password-protected, and internal company addresses are automatically blocked.',
-              'Your page content is read safely as plain text and never runs harmful scripts.',
+              'Private, password-protected, and local network addresses are automatically blocked.',
+              'Your page code is read safely inside an isolated sandbox and never runs harmful scripts.',
               'Quick built-in time limits keep every check fast and gentle on your website.',
             ],
           },
           {
             title: 'Honest, Transparent Scoring',
             icon: BarChart3,
-            color: 'text-sky-500',
+            color: 'text-[#B45309] dark:text-[#FFD60A]',
+            cardStyle: darkMode
+              ? 'bg-[#2B2310] border-2 border-[#FFB800]/70'
+              : 'bg-[#FFF8DF] border-2 border-[#FFB800] shadow-sm',
             items: [
               'Your score measures website health and quality—it is not a secret Google ranking guarantee.',
-              'Every score is calculated with clear, open math—never guessed or made up by AI.',
-              'Speed results clearly tell you whether numbers come from a live test or real visitor data.',
-              'Title and wording suggestions are helpful ideas you can adjust to match your brand.',
+              'Every score is calculated with clear, rule-based math—never guessed by AI (Artificial Intelligence).',
+              'Speed results clearly show whether numbers come from a live test or 28-day real-visitor Chrome data.',
+              'Only the checkup areas you select are tested, scored, and shown in your report.',
             ],
           },
           {
             title: 'You Always Stay in Control',
             icon: UserCheck,
-            color: 'text-sky-500',
+            color: 'text-[#D9164B] dark:text-[#FF6B8B]',
+            cardStyle: darkMode
+              ? 'bg-[#2D1420] border-2 border-[#FF2E63]/70'
+              : 'bg-[#FFF0F3] border-2 border-[#FF2E63] shadow-sm',
             items: [
               'Automated accessibility checks catch common issues, though a quick manual check is still great practice.',
-              'Design suggestions are friendly advice—you decide what fits your business best.',
-              'Every single issue explains what we found, why it matters, and what you can do.',
-              'You can check off or dismiss any item before printing or saving your PDF report.',
+              'Red highlight boxes on issue screenshots show you exactly where on your page each problem appears.',
+              'Every single issue explains what we found, why it matters, and simple steps to fix it.',
+              'Mark fixes as done in your Fix First quests, or export as Markdown (.md), JSON (JavaScript Object Notation), or a full PDF (Portable Document Format) report.',
             ],
           },
         ].map((card) => {
@@ -4935,18 +4945,16 @@ export default function App() {
           return (
             <div
               key={card.title}
-              className={`p-6 rounded-none border ${
-                darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
-              }`}
+              className={`p-6 rounded-none ${card.cardStyle}`}
             >
               <div className="flex items-center gap-2.5 mb-4">
                 <Icon className={`w-5 h-5 ${card.color}`} />
                 <h4 className="font-bold text-base">{card.title}</h4>
               </div>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                 {card.items.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className={`w-4 h-4 ${card.color} shrink-0 mt-0.5`} />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -4963,15 +4971,15 @@ export default function App() {
    */
   const renderRoadmapView = () => (
     <div className="space-y-8">
-      <div className="max-w-3xl">
+      <div className="w-full">
         <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-          K-Youth Development Programme • 4-Month Delivery Plan
+          4-Month Delivery Plan
         </span>
-        <h2 className="text-3xl font-extrabold tracking-tight mt-1">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
           Three-Phase Development Roadmap & Tech Stack
         </h2>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
-          Structured across four months with bi-weekly Pepper Labs progress sync-ups, moving progressively from core MVP scanning to multi-agent AI reporting and live Vercel launch.
+        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+          Built in three clear phases—from safe website link checks and real rule-based scoring, to live speed tests, visual problem screenshots, and a fast live website on Vercel.
         </p>
       </div>
 
@@ -5039,10 +5047,10 @@ export default function App() {
           <div>
             <h3 className="font-bold text-lg flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-500" />
-              Proposed Production Technology Stack
+              Technology Powering WebAudit AI
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Deterministic tools for measurable checks + Vision/Text LLM API for interpretation
+              Real automated checking tools paired with clear, easy-to-follow fix guides
             </p>
           </div>
         </div>
@@ -5347,8 +5355,7 @@ export default function App() {
               <strong className="text-[#14141F] dark:text-[#FFD60A]">WEBAUDIT AI</strong> — Audit smarter. Optimise better.
             </div>
             <div className="flex flex-wrap items-center gap-3 font-pixel uppercase text-[11px]">
-              <span className="px-2 py-0.5 border border-[#14141F] dark:border-slate-600 bg-[#00C853]/15 text-[#008A38] dark:text-[#4ADE80]">K-Youth Programme</span>
-              <span className="px-2 py-0.5 border border-[#14141F] dark:border-slate-600 bg-[#00A8FF]/15 text-[#0077B6] dark:text-[#38BDF8]">AI Co-Pilot</span>
+              <span className="px-2 py-0.5 border border-[#14141F] dark:border-slate-600 bg-[#00A8FF]/15 text-[#0077B6] dark:text-[#38BDF8]">Built by hanisariena with Gemini and Antigravity</span>
             </div>
           </div>
         </footer>
