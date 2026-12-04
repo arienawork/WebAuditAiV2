@@ -4799,11 +4799,11 @@ export default function App() {
    */
   const renderArchitectureView = () => (
     <div className="space-y-8">
-      <div className="max-w-3xl">
+      <div className="w-full">
         <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
           How WebAudit AI Works
         </span>
-        <h2 className="text-3xl font-extrabold tracking-tight mt-1">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
           7 Simple Steps to Check Your Website
         </h2>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
@@ -4867,26 +4867,31 @@ export default function App() {
 
       {/* Step-by-Step Responsibility Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {AGENT_PIPELINE.map((agent) => (
-          <div
-            key={agent.id}
-            className={`p-5 rounded-none border ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="px-2.5 py-0.5 rounded-none text-[11px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-300">
-                {agent.module}
-              </span>
-              <Cpu className="w-4 h-4 text-slate-400" />
+        {AGENT_PIPELINE.map((agent, idx) => {
+          const isFinalStep = idx === AGENT_PIPELINE.length - 1;
+          return (
+            <div
+              key={agent.id}
+              className={`p-5 rounded-none border ${
+                isFinalStep ? 'md:col-span-2 lg:col-span-3' : ''
+              } ${
+                darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="px-2.5 py-0.5 rounded-none text-[11px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-300">
+                  {agent.module}
+                </span>
+                <Cpu className="w-4 h-4 text-slate-400" />
+              </div>
+              <h4 className="font-bold text-base">{agent.name}</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">{agent.role}</p>
+              <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                <strong>What it looks at:</strong> {agent.evidence}
+              </div>
             </div>
-            <h4 className="font-bold text-base">{agent.name}</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">{agent.role}</p>
-            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-              <strong>What it looks at:</strong> {agent.evidence}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Safety, Honesty & Control Cards */}
@@ -5054,8 +5059,8 @@ export default function App() {
               {TECH_STACK.map((row) => (
                 <tr key={row.component} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
                   <td className="px-6 py-3.5 font-semibold whitespace-nowrap">{row.component}</td>
-                  <td className="px-6 py-3.5">
-                    <span className="px-2.5 py-1 rounded-none text-xs font-mono font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                  <td className="px-6 py-3.5 whitespace-nowrap">
+                    <span className="inline-block whitespace-nowrap px-2.5 py-1 rounded-none text-xs font-mono font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300">
                       {row.tech}
                     </span>
                   </td>
