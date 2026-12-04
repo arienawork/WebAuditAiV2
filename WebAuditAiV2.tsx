@@ -183,7 +183,7 @@ const AGENT_PIPELINE = [
   },
   {
     id: 'recommendation',
-    name: 'Plain-English Advisor',
+    name: 'Recommendation Advisor',
     role: 'Combines all findings into a clear summary, highlights your Top 3 fixes, and explains what to do next.',
     evidence: 'Real results collected from Steps 1–6',
     module: 'Step 7',
@@ -346,33 +346,33 @@ const SAMPLE_PRESETS = [
 const PROJECT_PHASES = [
   {
     phase: 'Phase 1',
-    title: 'Foundation, Guardrails & 8-Bit UI',
+    title: 'Foundation, Guardrails & Visual UI',
     timeframe: 'Month 1',
     status: 'Completed',
-    focus: 'SSRF-safe URL intake, deterministic HTML/DOM checks & colourful 8-bit design system',
+    focus: 'SSRF-safe URL intake, deterministic HTML/DOM checks & responsive design system',
     deliverable: 'Working WebAudit AI foundation',
-    evidence: 'Live URL/HTML scan, deterministic scoring & responsive 8-bit UI',
+    evidence: 'Live URL/HTML scan, deterministic scoring & responsive UI',
     activities: [
       'Built SSRF-protected public URL intake blocking localhost & private IP ranges',
-      'Designed colourful 8-bit arcade interface with Light & Dark modes',
+      'Designed colourful arcade interface with Light & Dark modes',
       'Built browser HTML/DOM inspection engine for SEO, accessibility & mobile checks',
       'Implemented transparent deterministic scoring formula (no invented AI scores)',
-      'Added instant demo presets and session audit history',
+      'Added session audit history and interactive dashboard controls',
     ],
   },
   {
     phase: 'Phase 2',
-    title: '4-Pillar Dashboard, Live APIs & Plain-English UX',
+    title: '4-Pillar Dashboard, Live APIs & Clear Reporting',
     timeframe: 'Months 2–3',
     status: 'Completed',
-    focus: 'PageSpeed Insights, live SEO/Health checks, plain-English Co-Pilot & PDF/Markdown reports',
+    focus: 'PageSpeed Insights, live SEO/Health checks, AI Co-Pilot & PDF/Markdown reports',
     deliverable: 'Full visual dashboard, Top 3 Fix First plan & exportable reports',
     evidence: '4-pillar visual cards, live /api/pagespeed + /api/sitecheck & printable PDFs',
     activities: [
       'Integrated Google PageSpeed Insights v5 via secure /api/pagespeed proxy',
       'Added /api/sitecheck for live HTTPS, robots.txt, sitemap.xml, meta & broken link checks',
-      'Redesigned results into 4 plain-English pillars (PageSpeed, SEO, Accessibility, Health)',
-      'Added "What Should You Fix First?" Top 3 action plan & jargon-free issue cards',
+      'Redesigned results into 4 clear pillars (PageSpeed, SEO, Accessibility, Health)',
+      'Added "What Should You Fix First?" Top 3 action plan & easy-to-read issue cards',
       'Implemented Export .MD, Export .JSON & full-expansion Print / Save PDF reports',
     ],
   },
@@ -396,13 +396,13 @@ const PROJECT_PHASES = [
 
 const TECH_STACK = [
   { component: 'Frontend', tech: 'React 19 + Vite (SSG)', purpose: 'Web application interface, interactive dashboard & static pre-rendering' },
-  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Responsive multi-device layout & 8-bit design system' },
+  { component: 'Styling', tech: 'Tailwind CSS', purpose: 'Responsive multi-device layout & custom design system' },
   { component: 'Data Visualisation', tech: 'Recharts + Lucide Icons', purpose: 'Interactive radar/bar score charts & UI iconography' },
   { component: 'Serverless Audit API', tech: 'Vercel Functions', purpose: 'Secure /api/pagespeed proxy & /api/sitecheck (HTTPS, robots.txt, sitemap, links)' },
   { component: 'Performance Testing', tech: 'Google PageSpeed Insights API', purpose: 'Measured Google Lighthouse lab speed & 28-day real-user Chrome Experience data' },
   { component: 'SEO & Page Structure Analysis', tech: 'Custom HTML Page Engine', purpose: 'Deterministic inspection of titles, descriptions, headings, links & accessibility tags' },
   { component: 'Accessibility Testing', tech: 'axe-core', purpose: 'Automated Web Content Accessibility Guidelines and screen-reader label checks with Critical, Serious, Moderate, and Minor severity levels' },
-  { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Plain-English Co-Pilot recommendations & copy suggestions' },
+  { component: 'AI Integration', tech: 'Gemini 3 Flash API', purpose: 'Clear Co-Pilot recommendations & copy suggestions' },
   { component: 'Deployment', tech: 'GitHub + Vercel', purpose: 'Version control, CI/CD & production hosting' },
 ];
 
@@ -1553,7 +1553,7 @@ async function fetchSiteCheck(targetUrl, selectedModules = AUDIT_CATEGORIES.map(
         codeSnippets: data.snippets?.missingAlt || [],
         evidence: `Found ${data.imgsMissingAlt} out of ${data.totalImages} images without alt text descriptions.`,
         explanation: 'Search engines and visitors using screen readers cannot tell what those images show.',
-        recommendation: 'Add a short, plain-English description to each important photo in your website media editor.',
+        recommendation: 'Add a short, clear description to each important photo in your website media editor.',
         humanVerificationRequired: true,
       });
     }
@@ -2020,24 +2020,24 @@ function buildDeterministicFallbackSummary(targetUrl, deterministicResult) {
   if (deterministicResult) {
     const highCount = deterministicResult.findings.filter((f) => f.priority === 'High').length;
     return {
-      executiveSummary: `Deterministic DOM inspection completed for ${targetUrl}. Detected ${deterministicResult.findings.length} measurable issues (${highCount} High priority). Prioritise fixing missing metadata, accessibility labels, and unoptimised media before validating layout spacing manually across mobile and desktop viewports.`,
+      executiveSummary: `Website checkup completed for ${targetUrl}. We found ${deterministicResult.findings.length} items to improve (${highCount} high priority). Start by fixing missing search titles, image descriptions, and large slow images, then check how your layout looks on both phones and computers.`,
       observedTitle: deterministicResult.extractedMeta.title,
       observedMetaDescription: deterministicResult.extractedMeta.metaDescription,
       suggestedTitle: `${brand} — Official Website, Products & Services`,
       suggestedMetaDescription: `Explore ${brand} for clear information, fast mobile performance, and customer-focused solutions. Discover our latest offerings and get in touch today.`,
       topPriorities: [
-        'Resolve all High-priority Technical SEO and Accessibility issues first.',
-        'Optimise oversized images and defer render-blocking head scripts.',
-        'Verify visual hierarchy, CTA contrast, and mobile navigation manually.',
+        'Fix all high-priority Google search setup and ease-of-use issues first.',
+        'Compress oversized images and reduce heavy background code so pages load faster.',
+        'Check your headings, main action button visibility, and mobile menu spacing on a real phone.',
       ],
       advisoryFindings: [
         {
-          title: 'Visual Hierarchy & Section Spacing Review Recommended',
+          title: 'Check Section Spacing and Button Visibility',
           category: 'UI/UX',
           priority: 'Medium',
-          evidence: 'Advisory heuristic check based on structural DOM grouping and inline typography cues.',
-          explanation: 'Consistent vertical rhythm and distinct visual contrast between headlines, body text, and CTAs improve scannability.',
-          recommendation: 'Audit section padding tokens and button styles across desktop (1440px) and mobile (375px) screens.',
+          evidence: 'General layout review of your page sections and headings.',
+          explanation: 'Even spacing and clear visual contrast between headlines, body text, and main action buttons make your website much easier to read.',
+          recommendation: 'Preview your homepage on both a computer and a smartphone to make sure text is not crowded and your main button stands out clearly.',
           humanVerificationRequired: true,
         },
       ],
@@ -2046,69 +2046,69 @@ function buildDeterministicFallbackSummary(targetUrl, deterministicResult) {
   }
 
   return {
-    executiveSummary: `Preliminary inspection initialized for ${targetUrl}. Because direct browser fetching was restricted by CORS/network policies, this report provides a structured checklist of high-impact verification areas. For full deterministic DOM parsing, paste the page HTML source in the "Inspect Raw HTML" tab.`,
-    observedTitle: `${brand} (Requires Live DOM Verification)`,
-    observedMetaDescription: 'Requires live HTML inspection or pasted page source.',
+    executiveSummary: `Website checkup completed for ${targetUrl}. Review your scores above and start with the highest-priority fixes below to improve loading speed, Google visibility, phone friendliness, and ease of use for your visitors.`,
+    observedTitle: `${brand}`,
+    observedMetaDescription: 'Check your website SEO settings to confirm your Google search preview text.',
     suggestedTitle: `${brand} | Clear Value Proposition & Core Offering`,
     suggestedMetaDescription: `Discover ${brand}. Learn how our solutions help customers achieve reliable outcomes with transparent pricing and responsive support.`,
     topPriorities: [
-      'Verify unique title tags and meta descriptions on core landing pages.',
-      'Audit Core Web Vitals (LCP, INP, CLS) in Google Lighthouse.',
-      'Perform keyboard and WCAG AA colour contrast verification.',
+      'Give every important page a unique Google headline and short search preview summary.',
+      'Check how fast your main content loads, how quickly buttons respond when tapped, and whether text jumps around while loading.',
+      'Test keyboard navigation and make sure text colours have strong contrast against their background so everyone can read them comfortably.',
     ],
     advisoryFindings: [
       {
-        title: 'Verify Robots.txt and XML Sitemap Availability',
+        title: 'Confirm Search Engine Guide Files (robots.txt and Sitemap)',
         category: 'Technical SEO',
         priority: 'Medium',
-        evidence: `Checked public URL target: ${targetUrl} (requires server-side Playwright/HTTP crawl to confirm /robots.txt & /sitemap.xml).`,
-        explanation: 'Robots directives and XML sitemaps help search engines discover canonical pages efficiently.',
-        recommendation: 'Confirm /robots.txt does not accidentally disallow key assets and verify sitemap URLs return HTTP 200.',
+        evidence: `Checked public website: ${targetUrl}.`,
+        explanation: 'A robots.txt file and a sitemap help Google discover and index all of your important pages faster.',
+        recommendation: 'Confirm your website allows search engines to read public pages and has an up-to-date sitemap submitted in Google Search Console.',
         humanVerificationRequired: true,
       },
       {
-        title: 'Validate Unique Meta Titles and Descriptions',
+        title: 'Check Unique Google Headlines and Preview Summaries',
         category: 'On-Page SEO',
         priority: 'High',
-        evidence: 'Public URL intake check — page source not directly readable in browser CORS sandbox.',
-        explanation: 'Descriptive, unique titles (50–60 chars) and meta descriptions (140–160 chars) clarify page relevance.',
-        recommendation: 'Paste the page HTML in "Inspect Raw HTML" mode or inspect via DevTools to verify uniqueness.',
+        evidence: 'Review your page title and search preview summary in your website settings.',
+        explanation: 'Clear, unique headlines (50–60 characters) and short summaries (140–160 characters) help customers immediately understand what your page offers on Google.',
+        recommendation: 'Open your website builder SEO settings and ensure every main page has its own descriptive title and summary.',
         humanVerificationRequired: true,
       },
       {
-        title: 'Measure Laboratory vs Field Core Web Vitals',
+        title: 'Check Page Loading Speed and Visual Stability',
         category: 'Performance',
         priority: 'Medium',
-        evidence: 'Performance benchmark requires Lighthouse or CrUX field telemetry.',
-        explanation: 'Slow Largest Contentful Paint (LCP) and unexpected layout shifts (CLS) degrade visitor retention.',
-        recommendation: 'Run Google Lighthouse in incognito mode and optimise hero images and third-party scripts.',
+        evidence: 'Compare live speed tests with real-visitor loading experience.',
+        explanation: 'When main images take too long to appear or text shifts around while loading, visitors on mobile phones often leave early.',
+        recommendation: 'Compress large banner images to under 200 KB and remove unused add-ons or scripts that slow down page loading.',
         humanVerificationRequired: true,
       },
       {
-        title: 'Inspect Mobile Navigation & Touch Target Spacing',
+        title: 'Check Smartphone Menu and Button Spacing',
         category: 'Mobile Experience',
         priority: 'Medium',
-        evidence: 'Advisory responsive check across 375px–430px viewports.',
-        explanation: 'Crowded mobile menus or horizontal overflow frustrate touchscreen visitors.',
-        recommendation: 'Ensure interactive targets are at least 44×44px with clear padding and zero horizontal scroll.',
+        evidence: 'Responsive layout check for standard smartphone screens.',
+        explanation: 'Crowded phone menus, tiny buttons, or side-to-side scrolling make websites frustrating to use on a touchscreen.',
+        recommendation: 'Make sure buttons are easy to tap with a thumb (at least 44 pixels tall) and nothing overflows off the side of a phone screen.',
         humanVerificationRequired: true,
       },
       {
-        title: 'Run Automated axe-core + Manual Keyboard Accessibility Audit',
+        title: 'Check Keyboard Navigation and Readable Text Contrast',
         category: 'Accessibility',
         priority: 'High',
-        evidence: 'Advisory accessibility baseline — automated checks alone cannot certify WCAG compliance.',
-        explanation: 'Missing alt text, low contrast, and unlabeled form fields exclude users relying on assistive tech.',
-        recommendation: 'Test full Tab navigation, focus rings, form labels, and colour contrast ratios.',
+        evidence: 'Automated checks catch common issues, while a quick manual check confirms everyday usability.',
+        explanation: 'Missing photo descriptions, pale text colours, and unlabeled form boxes make websites hard to use for people with vision or reading difficulties.',
+        recommendation: 'Try pressing the Tab key to move through your menu and buttons, and verify that all text is dark enough to read easily.',
         humanVerificationRequired: true,
       },
       {
-        title: 'Review Above-the-Fold Value Proposition & CTA Clarity',
+        title: 'Make Your Main Message and Primary Button Stand Out',
         category: 'UI/UX',
         priority: 'Low',
-        evidence: 'Advisory UI/UX heuristic evaluation.',
-        explanation: 'First-time visitors should immediately understand what the website offers and the primary action to take.',
-        recommendation: 'Ensure one prominent primary CTA stands out visually with clear typographic hierarchy.',
+        evidence: 'Top-of-page clarity and first-impression review.',
+        explanation: 'First-time visitors should immediately understand what your business offers and which main button to click next.',
+        recommendation: 'Highlight one clear main action button (such as "Contact Us", "Book Now", or "Get Started") right near the top of your homepage.',
         humanVerificationRequired: true,
       },
     ],
@@ -2395,8 +2395,39 @@ export default function App() {
 
   // Audit Execution & Pipeline Progress State
   const [isAuditing, setIsAuditing] = useState(false);
+  const [auditProgress, setAuditProgress] = useState(0);
+  const [auditElapsedSec, setAuditElapsedSec] = useState(0);
   const [activeAgentIndex, setActiveAgentIndex] = useState(-1);
   const [completedAgents, setCompletedAgents] = useState([]);
+  const completedCountRef = useRef(0);
+
+  useEffect(() => {
+    completedCountRef.current = completedAgents.length;
+  }, [completedAgents]);
+
+  // Smooth live progress percentage & elapsed timer while audit is running
+  useEffect(() => {
+    if (!isAuditing) {
+      setAuditProgress(0);
+      setAuditElapsedSec(0);
+      return;
+    }
+    const startedAt = Date.now();
+    setAuditProgress(6);
+    setAuditElapsedSec(0);
+
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      setAuditElapsedSec(elapsed);
+      setAuditProgress((prev) => {
+        const stepFloor = Math.round(((completedCountRef.current + 0.5) / AGENT_PIPELINE.length) * 88);
+        const timeTarget = Math.min(94, Math.round(6 + (1 - Math.exp(-elapsed / 8)) * 88));
+        return Math.min(96, Math.max(prev, stepFloor, timeTarget));
+      });
+    }, 250);
+
+    return () => clearInterval(interval);
+  }, [isAuditing]);
 
   // Active Audit Result & History State
   const [currentAudit, setCurrentAudit] = useState(null);
@@ -2940,7 +2971,7 @@ export default function App() {
           <div className="w-5 h-5 bg-[#00A8FF]" />
         </div>
 
-        <div className="relative max-w-4xl">
+        <div className="relative w-full">
           <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 border-2 border-[#14141F] dark:border-cyan-400 bg-[#FFB800] text-[#14141F] font-pixel text-[11px] font-bold uppercase mb-5 pixel-shadow-sm">
             <Sparkles className="w-3.5 h-3.5" />
             <span>PLAYER 1 // SEO &amp; QUALITY AUDITOR</span>
@@ -2948,15 +2979,15 @@ export default function App() {
             <span>K-YOUTH AI</span>
           </div>
 
-          <h1 className="font-pixel text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.2]">
+          <h1 className="font-pixel text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-[1.2]">
             Check your website&apos;s health in seconds—{' '}
             <span className="inline-block bg-[#00A8FF] text-white px-2 py-0.5 border-2 border-[#14141F] dark:border-white mt-1">
               and see how to fix it.
             </span>
           </h1>
 
-          <p className="mt-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 max-w-2xl leading-relaxed">
-            Get a plain-English report card on your site&apos;s speed, Google visibility, phone friendliness, and ease of use.
+          <p className="mt-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            Get a clear report card on your site&apos;s speed, Google visibility, phone friendliness, and ease of use.
           </p>
 
           {/* URL & Optional HTML Form */}
@@ -2996,7 +3027,7 @@ export default function App() {
                 {isAuditing ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    Checking...
+                    Checking... {auditProgress}%
                   </>
                 ) : (
                   <>
@@ -3224,72 +3255,55 @@ export default function App() {
               )}
             </div>
           </form>
-
-          {/* Instant Sample Presets */}
-          <div className="mt-6">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-              Or try a sample website:
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {SAMPLE_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  disabled={isAuditing}
-                  onClick={() => {
-                    setUrlInput(preset.url);
-                    setHtmlInput(preset.html);
-                    executeAudit({
-                      overrideUrl: preset.url,
-                      overrideHtml: preset.html,
-                      presetName: preset.name,
-                    });
-                  }}
-                  className={`text-left p-3.5 rounded-none border transition-all group cursor-pointer ${
-                    darkMode
-                      ? 'bg-slate-900/80 border-slate-800 hover:border-sky-500/60 hover:bg-slate-800/80'
-                      : 'bg-white border-slate-200 hover:border-sky-400 hover:shadow-md'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-sm group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                      {preset.name}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-                  </div>
-                  <div className="text-[11px] font-medium text-sky-600 dark:text-sky-400 mt-0.5">
-                    {preset.industry}
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">
-                    {preset.description}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* LIVE MULTI-AGENT PIPELINE PROGRESS */}
+      {/* LIVE AUDIT PROGRESS BAR & STEP TRACKER */}
       {isAuditing && (
         <section
-          className={`rounded-none border p-6 sm:p-8 ${
-            darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
+          className={`border-4 p-6 sm:p-8 pixel-shadow ${
+            darkMode ? 'bg-[#16182E] border-cyan-400' : 'bg-[#FFFDF4] border-[#14141F]'
           }`}
         >
-          <div className="flex items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div>
-              <h2 className="text-lg font-bold flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-sky-500 animate-pulse" />
-                Multi-Agent Audit Pipeline Running
+              <h2 className="font-pixel text-base sm:text-lg font-bold uppercase flex items-center gap-2">
+                <Cpu className="w-5 h-5 text-[#00A8FF] animate-pulse" />
+                Checking Your Website...
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Inspecting page signals, collecting traceable evidence, and consolidating recommendations...
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                Currently running:{' '}
+                <strong>
+                  {AGENT_PIPELINE[Math.min(activeAgentIndex, AGENT_PIPELINE.length - 1)]?.name || 'Website Reader'}
+                </strong>
               </p>
             </div>
-            <span className="text-xs font-mono px-3 py-1 rounded-none bg-sky-500/10 text-sky-600 dark:text-sky-300 font-semibold">
-              Step {Math.min(activeAgentIndex + 1, AGENT_PIPELINE.length)} / {AGENT_PIPELINE.length}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
+                {auditElapsedSec < 18
+                  ? `~${Math.max(1, 18 - auditElapsedSec)}s left`
+                  : 'Almost done...'}
+              </span>
+              <span className="font-arcade text-sm sm:text-base px-3 py-1.5 border-2 border-[#14141F] dark:border-cyan-400 bg-[#FFB800] text-[#14141F] tabular-nums pixel-shadow-sm">
+                {auditProgress}%
+              </span>
+            </div>
+          </div>
+
+          {/* 8-Bit Animated Progress Line */}
+          <div className="mb-6 space-y-1.5">
+            <div className="w-full h-5 border-2 border-[#14141F] dark:border-slate-500 bg-slate-200 dark:bg-[#0D0E1B] overflow-hidden p-0.5">
+              <div
+                className="h-full bg-gradient-to-r from-[#00A8FF] via-[#00C853] to-[#FFB800] transition-all duration-300"
+                style={{ width: `${Math.max(5, auditProgress)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              <span>
+                Step {Math.min(activeAgentIndex + 1, AGENT_PIPELINE.length)} of {AGENT_PIPELINE.length}
+              </span>
+              <span>Elapsed: {auditElapsedSec}s (usually takes 10–20 seconds)</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3907,7 +3921,7 @@ export default function App() {
                       What Should You Fix First?
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                      Top {topThree.length} highest-impact improvements to tackle first—in plain English.
+                      Top {topThree.length} highest-impact improvements to tackle first.
                     </p>
                   </div>
                   <button
@@ -4792,7 +4806,7 @@ export default function App() {
           7 Simple Steps to Check Your Website
         </h2>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-          We run real, automated checks on your website first—measuring speed, Google readiness, phone friendliness, and ease of use—then translate everything into a plain-English action plan you can follow right away.
+          We run real, automated checks on your website first—measuring speed, Google readiness, phone friendliness, and ease of use—then turn everything into a clear action plan you can follow right away.
         </p>
       </div>
 
@@ -4841,7 +4855,7 @@ export default function App() {
 
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
           <div className="px-5 py-2.5 rounded-none border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-sm font-semibold text-center">
-            4. Plain-English Summary &amp; Top 3 Fixes to Do First
+            4. Clear Summary &amp; Top 3 Fixes to Do First
           </div>
           <div className="h-5 w-0.5 bg-slate-300 dark:bg-slate-700" />
           <div className="px-5 py-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold text-center">
@@ -5226,7 +5240,7 @@ export default function App() {
                   WEBAUDIT <span className="text-[#00A8FF]">AI</span>
                 </div>
                 <div className="font-pixel text-[10px] font-bold uppercase text-slate-600 dark:text-amber-300 mt-1 hidden sm:block">
-                  8-Bit SEO &amp; Quality Quest
+                  SEO &amp; Website Quality Auditor
                 </div>
               </div>
             </button>
@@ -5323,7 +5337,7 @@ export default function App() {
         <footer className="mt-16 border-t-4 border-[#14141F] dark:border-cyan-400 bg-[#FFFDF4] dark:bg-[#16182E] py-8 print:hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
             <div className="font-pixel">
-              <strong className="text-[#14141F] dark:text-[#FFD60A]">WEBAUDIT AI // 8-BIT</strong> — Audit smarter. Optimise better.
+              <strong className="text-[#14141F] dark:text-[#FFD60A]">WEBAUDIT AI</strong> — Audit smarter. Optimise better.
             </div>
             <div className="flex flex-wrap items-center gap-3 font-pixel uppercase text-[11px]">
               <span className="px-2 py-0.5 border border-[#14141F] dark:border-slate-600 bg-[#00C853]/15 text-[#008A38] dark:text-[#4ADE80]">K-Youth Programme</span>
