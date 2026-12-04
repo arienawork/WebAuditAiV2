@@ -4704,7 +4704,8 @@ export default function App() {
                                   src={finding.problemImage}
                                   alt={`Visual location for ${finding.title}`}
                                   className="w-full max-h-72 object-contain bg-slate-100 dark:bg-slate-950 block"
-                                  loading="lazy"
+                                  loading="eager"
+                                  decoding="sync"
                                 />
                               </div>
                             </div>
@@ -5219,22 +5220,23 @@ export default function App() {
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            {/* Brand Identity */}
+            {/* Brand Identity — clicking refreshes homepage */}
             <button
-              onClick={() => setActivePage('auditor')}
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.location.assign('/');
+                } else {
+                  setActivePage('auditor');
+                }
+              }}
               className="flex items-center gap-3 text-left cursor-pointer group"
+              title="Refresh homepage"
             >
-              <div className="w-10 h-10 border-2 border-[#14141F] bg-[#FF3B5C] flex items-center justify-center pixel-shadow-sm group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
-                <svg viewBox="0 0 16 16" className="w-6 h-6 text-white" fill="currentColor" shapeRendering="crispEdges">
-                  <rect x="3" y="2" width="6" height="2" />
-                  <rect x="2" y="4" width="2" height="5" />
-                  <rect x="9" y="4" width="2" height="5" />
-                  <rect x="3" y="9" width="6" height="2" />
-                  <rect x="5" y="5" width="2" height="2" fill="#FFB800" />
-                  <rect x="9" y="10" width="2" height="2" />
-                  <rect x="11" y="12" width="2" height="2" />
-                </svg>
-              </div>
+              <img
+                src="/favicon.png"
+                alt="WebAudit AI logo"
+                className="w-10 h-10 object-cover border-2 border-[#14141F] dark:border-white dark:bg-white dark:p-0.5 pixel-shadow-sm group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+              />
               <div>
                 <div className="font-arcade text-xs sm:text-sm leading-none tracking-tight">
                   WEBAUDIT <span className="text-[#00A8FF]">AI</span>
