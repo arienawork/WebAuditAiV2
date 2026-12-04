@@ -515,6 +515,7 @@ function runDeterministicHtmlAudit(htmlString, targetUrl, selectedModules = AUDI
   const metaDescText = metaDescEl ? (metaDescEl.getAttribute('content') || '').trim() : '';
   const viewportEl = doc.querySelector('meta[name="viewport"]');
   const canonicalEl = doc.querySelector('link[rel="canonical"]');
+  const robotsMeta = doc.querySelector('meta[name="robots"]');
   const htmlLang = doc.documentElement.getAttribute('lang');
   const h1s = Array.from(doc.querySelectorAll('h1'));
   const headings = Array.from(doc.querySelectorAll('h1, h2, h3, h4, h5, h6'));
